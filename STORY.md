@@ -180,6 +180,67 @@ The trigger was something stupid and not even critical:
   things a bit differently within its own frame of reference, and does not
   always understand the solutions people make for themselves.
 
+## The system and the ending (1 Dec 2026)
+
+### Decided
+
+- **The system is mostly a ruin.** It has broken into fragments that have started
+  living their own lives. Remnants of the old system are found here and there.
+  There is no centre to talk to, nobody who could restore a grand purpose, and
+  nobody to blame.
+- **The ending is open, but it must not be too bad for anyone.**
+
+### Open ideas: fragments
+
+- Each fragment still runs one thing obsessively and does not know about the
+  others: an irrigation fragment steers the worms, an archive fragment keeps
+  reviving myths, the public address fragment was the loudspeaker. Some are
+  already in the game without knowing it: the holograms, the wizard's
+  personality module, the ant nest.
+- A fragment may believe it is the whole system. The fragments' memories
+  contradict each other (fits the unreliable narrator).
+- **The robot is the first thing that walks between the fragments.** The clerk
+  becomes a courier: it carries a message from one fragment to another, and two
+  parts that have not known about each other for 200 years start working
+  together again. Small, local meaning.
+- The fragments are not joined back into one. They become something like the
+  rural coalition: a loose federation where each looks after its own.
+
+### Open ideas: ending
+
+- **Help arriving is the last problem, not the solution** (recurring theme 1).
+  Gentle version: the programmer-archaeologists are curious and do not clean
+  anything up; they just do not understand what they see. To them the minotaur
+  is legacy code and the cheese cave a bug.
+- **The observation log becomes the official guide.** The log the player filled
+  in is adopted as the place's reference. The museum-minded classifier finally
+  gets an up-to-date catalogue, and the trait that was a joke turns out to be
+  valuable.
+- A good ending for everyone: the minotaur keeps its ore vein, the villagers
+  decide themselves how much contact they want, the colony becomes a kind of
+  reserve that is studied but not fixed.
+- **The robot does not have to choose:** a copy of its memory travels on to new
+  adventures, and the robot itself can stay as the courier.
+
+### Open ideas: other story threads
+
+- **The robot is a minotaur.** The minotaur digs for ore that is not there; the
+  robot follows a work order whose issuers left 150 years ago. At some point it
+  finds its own scrapping order or closed work order, and carries on anyway:
+  it gives a small meaning to itself, not just to others. The clerk personality
+  stays, but now it is a choice. (The scrapping order works better as a found
+  document than as an escape backstory; the cable break waking the robot keeps
+  everything in one chain.)
+- **Nobody asked the villagers.** The coalition is doing fine, and the robot
+  calls the outside world in on behalf of people who did not ask for it. A real
+  disagreement without a villain: some villager can oppose contact for good
+  reasons, and the robot cannot even phrase the question with its site phrases.
+- **A new melody repeats the old mistake.** One shared clock was fragile; many
+  small ones last. The ending could have several local clocks, or a melody the
+  creatures carry themselves, instead of one loudspeaker.
+- **Unreliable narrator pay-off:** in the epilogue the analysts look at one
+  familiar level as it "really" was, with the player's own log as the evidence.
+
 ## Minotaur level (first slice)
 
 **Why the robot goes there**: an old villager says the "bull head" has been seen
