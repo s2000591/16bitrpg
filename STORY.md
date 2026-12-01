@@ -190,6 +190,23 @@ The trigger was something stupid and not even critical:
   nobody to blame.
 - **The ending is open, but it must not be too bad for anyone.**
 
+### Open: the system's origin is revealed during play
+
+- Maybe: exactly how the old system worked, who created it and why are **found
+  out during the game**, piece by piece, not explained up front.
+- Ideas for how:
+  - Each fragment knows only its own slice, so the picture is assembled from
+    contradicting accounts. The code archaeology level (layers of source,
+    comments as holograms) is a natural place for the oldest layer.
+  - An "open questions" page in the observation log (how / who / why) that fills
+    in as evidence is found, in the spirit of Outer Wilds.
+  - A mundane origin fits the tone: the system may have started as something
+    small (e.g. a feeding timetable for the first farm animals, with the anthem
+    as the feeding bell) and everything else was bolted on over centuries.
+  - A possible "why" for the theme: at some point a well-meaning fairness patch
+    made the system weigh all goals equally, after some dispute. Nobody evil;
+    this is where "all goals became equally valuable" comes from.
+
 ### Open ideas: fragments
 
 - Each fragment still runs one thing obsessively and does not know about the
