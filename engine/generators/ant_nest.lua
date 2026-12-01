@@ -21,6 +21,7 @@ local M = {
         { "extraTunnels", 0.25, "ylimääräisten tunneleiden osuus (silmukat)" },
         { "gardens", 0.25, "sienitarhakammioiden osuus" },
         { "stores", 0.15, "ruokavarastojen osuus" },
+        { "ants", 0, "muurahaisia pesän suulle (olentoina)" },
         { "wall", "earth_wall", "maa" },
         { "floor", "earth_floor", "tunneli" },
         { "surfaceTile", "grass", "pinta" },
@@ -74,9 +75,12 @@ function M.generate(map, opts, rng, reserved)
     end
 
     -- Suuaukot: pinnalta ylimpiin kammioihin
+    local entrances = {}
     for i = 1, math.min(opts.entrances, #chambers) do
         local c = chambers[i]
-        tunnel({ x = c.x + rng:random(-6, 6), y = opts.surface - 1 }, c)
+        local ex = math.max(2, math.min(w - 3, c.x + rng:random(-6, 6)))
+        table.insert(entrances, ex)
+        tunnel({ x = ex, y = opts.surface - 1 }, c)
     end
     -- Jokainen kammio lähimpään yläpuolella olevaan
     for i = 2, #chambers do
@@ -108,6 +112,21 @@ function M.generate(map, opts, rng, reserved)
     for x = 0, w - 1 do map:set(x, h - 1, opts.wall) end
     for y = 0, h - 1 do map:set(0, y, opts.wall); map:set(w - 1, y, opts.wall) end
     for x = 0, w - 1 do map:set(x, 0, "tree") end
+
+    -- Olennot: pesän suu ensimmäiselle suuaukolle, ruoka varastokammioihin
+    -- ja pinnalle, muurahaiset pesän suulle, pelaaja pinnalle
+    local ts = map.tileSize
+    local objects = {}
+    local function obj(t, x, y) table.insert(objects, { type = t, x = (x + 0.5) * ts, y = (y + 0.5) * ts }) end
+    local hillX = entrances[1] or math.floor(w / 2)
+    obj("ant_hill", hillX, opts.surface - 1)
+    obj("player_start", math.floor(w / 2), 2)
+    for _, c in ipairs(chambers) do
+        if c.kind == "store" then obj("food_source", c.x, c.y) end
+    end
+    for _ = 1, 3 do obj("food_source", rng:random(3, w - 4), rng:random(1, opts.surface - 2)) end
+    for _ = 1, opts.ants or 0 do obj("ant", hillX + rng:random(-2, 2), opts.surface - 2) end
+    return objects
 end
 
 return M

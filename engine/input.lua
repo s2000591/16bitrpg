@@ -11,6 +11,7 @@ local input = baton.new({
         attack  = { "key:space", "key:j", "button:a" },
         interact = { "key:e", "key:k", "button:x" },
         pause   = { "key:escape", "key:p", "button:start" },
+        buzzer  = { "key:m", "key:l", "button:y" },     -- robotin summeri (melodia)
     },
     pairs = {
         move = { "left", "right", "up", "down" },

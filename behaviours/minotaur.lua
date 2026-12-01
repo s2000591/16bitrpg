@@ -7,6 +7,38 @@ local steer = require("engine.steer")
 local B = {}
 B.initial = "patrol"
 
+-- Ääniohjaus (STORY.md: minotaureja ohjattiin äänillä kuin lammaskoiraa).
+-- Robotti soittaa koodin summerillaan (M). Koodit löytyvät kaivosasemalta.
+B.CODES = {
+    stop = { 1, 1, 2 },   -- pysähtyy ja rauhoittuu
+    come = { 3, 2, 1 },   -- seuraa ääntä hetken (houkuttelu)
+}
+
+local function endsWith(notes, code)
+    if #notes < #code then return false end
+    for i = 1, #code do
+        if notes[#notes - #code + i] ~= code[i] then return false end
+    end
+    return true
+end
+
+function B.init(e, level, brain)
+    level.events.on("melody_played", function(notes, x, y)
+        if e.removed then return end
+        local cx, cy = steer.center(e)
+        if (cx - x) ^ 2 + (cy - y) ^ 2 > 170 * 170 then return end
+        local behaviours = require("engine.behaviours")
+        if endsWith(notes, B.CODES.stop) then
+            level.flags.set("minotaur.code_stop_used")
+            behaviours.setState(e, "calm", level)
+        elseif endsWith(notes, B.CODES.come) then
+            level.flags.set("minotaur.code_come_used")
+            brain.lureX, brain.lureY = x, y
+            behaviours.setState(e, "lured", level)
+        end
+    end)
+end
+
 local function lookForPrey(e, level)
     return level:findNearest(e, "rat", e.sightRange, true)
         or level:findNearest(e, "player", e.sightRange, true)
@@ -86,6 +118,56 @@ B.states = {
         exit = function(e)
             e.contactDamage.active = false
             e.lockFacing = false
+        end,
+    },
+
+    calm = {
+        enter = function(e, level, brain)
+            steer.stop(e)
+            e.anim = nil
+            e.say = { text = "...", t = 2 }
+        end,
+        update = function(e, dt, level, brain)
+            if brain.time > 8 then return "patrol" end
+        end,
+    },
+
+    lured = {
+        enter = function(e, level, brain)
+            e.anim = nil
+            e.say = { text = "?", t = 1.5 }
+            brain.path = level:path(e, brain.lureX, brain.lureY)
+        end,
+        update = function(e, dt, level, brain)
+            -- seuraa äänen lähdettä; perillä odottaa hetken
+            if not brain.path or steer.followPath(e, brain.path) then
+                steer.stop(e)
+                if brain.time > 10 then return "patrol" end
+            end
+            -- malmisuoni (ore-ruutu) lähellä: minotauri jää kaivamaan
+            local map = level.map
+            local tx, ty = map:toTile(steer.center(e))
+            for dy = -2, 2 do
+                for dx = -2, 2 do
+                    if map:is(tx + dx, ty + dy, "crystal") then return "mining" end
+                end
+            end
+        end,
+    },
+
+    mining = {
+        enter = function(e, level, brain)
+            steer.stop(e)
+            level.flags.set("minotaur.found_ore")
+            level.events.emit("minotaur_found_ore", e)
+            e.say = { text = "*dig dig dig*", t = 3 }
+        end,
+        update = function(e, dt, level, brain)
+            -- tyytyväinen: kaivaa paikallaan eikä enää ryntäile
+            if brain.time > 3 then
+                brain.time = 0
+                e.say = { text = "*dig*", t = 1 }
+            end
         end,
     },
 

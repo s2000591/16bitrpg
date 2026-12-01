@@ -80,16 +80,15 @@ return {
 | `Grid.cheapestPath(...)` | Painotettu reitinhaku (mutkittelevat polut ja tunnelit) |
 | `Grid.line`, `Grid:ellipse`, `Grid:brushLine`, `Grid:rect` | Piirtäminen |
 
-## Ideoita jatkoon
+## Toteutetut ideat ja jatko
 
-- **Elävä labyrintti:** Maze-sääntöä (B3/S12345) ajetaan hitaasti pelin
-  aikana, niin että seinät kasvavat ja muuttuvat. Rakentajat, jotka ovat
-  menettäneet rytminsä.
-- **Rytmikenttä:** soluautomaatti etenee musiikin tahdissa, yksi sukupolvi
-  per tahti.
-- **Muurahaispesän feromonit:** muurahaiset kulkevat physarum-tyylisillä
-  hajujäljillä, ja pelaaja voi ohjata niitä hajulla.
-- **Generaattoreiden yhdistely:** kenttä paloista, esim. metsä, jonka
-  keskellä on raunioita, tai luola, johon on kaivettu kaivos.
-- **Wave Function Collapse:** käsin piirretyistä esimerkeistä oppiva
-  generaattori, esimerkiksi kylille ja avaruusasemalle.
+Kenttäsimulaatioina (ks. ENGINE.md) on jo toteutettu elävä labyrintti
+(Maze-sääntö pyörii pelin aikana), rytmikenttä (männät tahdissa), muurahaisten
+feromonit ja leviävä home. Generaattoreina on toteutettu WFC, yhdistelmä ja
+kylä.
+
+Jatkoideoita:
+- DLA-kristallit ja limasieni simulaatioina, jotka kasvavat pelin aikana
+- WFC:n esimerkit suoraan Tiled-kartoista
+- Generaattorit, jotka palauttavat olentoja ja puzzle-osia (kuten kylä ja
+  muurahaispesä jo tekevät)

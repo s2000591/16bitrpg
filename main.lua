@@ -5,6 +5,7 @@
 --   love . --smoke    lyhyt automaattiajo ja kuvakaappaus (tests/smoke.lua)
 --   love . --preview  generaattoreiden esikatselukuvat (tests/preview.lua)
 --   love . --docs     kirjoittaa GENERATORS.md:n generaattoreiden tiedoista
+--   love . --tour     käy kaikki kentät läpi ja ottaa kuvat (tests/tour.lua)
 love.graphics.setDefaultFilter("nearest", "nearest")
 
 local config = require("config")
@@ -48,7 +49,9 @@ function love.load(args)
         return
     end
 
-    if hasArg(args, "--smoke") then
+    if hasArg(args, "--tour") then
+        require("tests.tour").install()
+    elseif hasArg(args, "--smoke") then
         require("tests.smoke").install()
     elseif config.debug.enabled and config.debug.hotReload then
         lurker = require("lib.lurker")

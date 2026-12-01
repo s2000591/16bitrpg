@@ -256,6 +256,18 @@ function mapgen.build(def, tileset, seed)
         end
     end
 
+    -- Kartan reuna on aina kiinteä (ettei pelaaja kävele kartalta ulos)
+    for tx = 0, map.width - 1 do
+        for _, ty in ipairs({ 0, map.height - 1 }) do
+            if not map:isSolid(tx, ty) then map:set(tx, ty, opts.wall or "wall") end
+        end
+    end
+    for ty = 0, map.height - 1 do
+        for _, tx in ipairs({ 0, map.width - 1 }) do
+            if not map:isSolid(tx, ty) then map:set(tx, ty, opts.wall or "wall") end
+        end
+    end
+
     local connect = opts.connect
     if connect ~= false then
         -- kaivetaan oletuksena generaattorin omalla lattialla

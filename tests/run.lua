@@ -49,8 +49,9 @@ end)
 test("tiled map loads layers and objects", function()
     local piece = tiled.load("data/maps/center_room.tmj")
     eq(piece.width, 15); eq(piece.height, 11)
-    eq(#piece.objects, 1)
+    eq(#piece.objects, 2)
     eq(piece.objects[1].type, "minotaur")
+    eq(piece.objects[2].props.interact.dialogue, "mine_guide", "dotted property")
 end)
 
 -- Jokainen generaattori ja sen jokainen esimerkki kolmella siemenellä:
@@ -80,7 +81,7 @@ test("maze generator respects a Tiled stamp", function()
     local def = { generator = "maze", width = 61, height = 41,
         stamps = { { tiled = "data/maps/center_room.tmj", at = "center" } } }
     local map, objects = mapgen.build(def, ts, 3)
-    eq(#objects, 1, "stamp objects")
+    eq(#objects, 2, "stamp objects")
     local _, n = mapgen.regions(map)
     eq(n, 1)
 end)
@@ -174,6 +175,83 @@ test("simulation runs 20 seconds without errors or creatures in walls", function
     end
     print(string.format("    rats left %d, shrews %d, minotaur stuns %d, tiles dug %d",
         count(level, "rat"), count(level, "shrew"), stuns, dug))
+end)
+
+-- Jokainen kenttä latautuu ja pyörii 6 sekuntia virheittä, eikä mikään
+-- kiinteä olento jää seinän sisään (lentävät ja haamut saavat)
+for _, f in ipairs(love.filesystem.getDirectoryItems("data/levels")) do
+    local name = f:match("^(.+)%.lua$")
+    if name then
+        test("level '" .. name .. "' loads and runs", function()
+            events.clear(); flags.clear()
+            local level = Level.load(name, 11)
+            assert(level.player, "player")
+            for _ = 1, 60 * 6 do level:update(1 / 60) end
+            for _, e in ipairs(level:all()) do
+                if e.collider and not e.collider.ghost and not e.flying and not e.pushable then
+                    assert(not insideWall(level, e), name .. ": " .. tostring(e.prefab) .. " inside a wall")
+                end
+            end
+        end)
+    end
+end
+
+test("automaton puzzle solutions solve their puzzles", function()
+    local Grid = require("engine.grid")
+    for _, f in ipairs(love.filesystem.getDirectoryItems("data/puzzles")) do
+        local p = love.filesystem.load("data/puzzles/" .. f)()
+        local g = Grid.new(p.size, p.size, false)
+        for _, c in ipairs(p.solution) do g:set(c[1], c[2], true) end
+        assert(#p.solution <= p.maxCells, f .. " solution uses too many cells")
+        for _ = 1, p.steps do g = g:automatonStep(p.rule, false) end
+        for _, c in ipairs(p.targets) do assert(g:get(c[1], c[2]), f .. ": target " .. c[1] .. "," .. c[2] .. " not alive") end
+        for _, c in ipairs(p.forbidden or {}) do assert(not g:get(c[1], c[2]), f .. ": forbidden cell alive") end
+    end
+end)
+
+test("puzzle lab: crate on plate opens the door", function()
+    events.clear(); flags.clear()
+    local level = Level.load("puzzle_lab", 1)
+    level:update(1 / 60)
+    local door, plate, crate
+    for _, e in ipairs(level:all()) do
+        if e.door and not door then door = e end
+        if e.plate and e.plate.channel == "r1" then plate = e end
+        if e.prefab == "crate" and not crate then crate = e end
+    end
+    level:update(1 / 60)
+    assert(door.door.open == false, "door starts closed")
+    crate.pos.x, crate.pos.y = plate.pos.x, plate.pos.y
+    level.bump:update(crate, crate.pos.x, crate.pos.y)
+    level:update(1 / 60); level:update(1 / 60)
+    assert(door.door.open == true, "door opens")
+end)
+
+test("quests advance from flags", function()
+    events.clear(); flags.clear()
+    local quests = require("engine.quests")
+    local level = Level.load("hub", 1)
+    quests.start("ratcatcher")
+    assert(quests.isActive("ratcatcher"))
+    flags.set("killed.rat", 5)
+    quests.update(level)
+    eq(flags.get("quest.ratcatcher.step"), 2)
+    flags.set("liisa.rats_done")
+    quests.update(level)
+    assert(quests.isDone("ratcatcher"))
+    eq(flags.get("item.egg"), 1)
+end)
+
+test("dialogues load and every option points to an existing node", function()
+    for _, f in ipairs(love.filesystem.getDirectoryItems("data/dialogue")) do
+        local d = love.filesystem.load("data/dialogue/" .. f)()
+        for name, node in pairs(d.nodes) do
+            if node.next then assert(d.nodes[node.next], f .. ": " .. name .. " -> " .. node.next) end
+            for _, o in ipairs(node.options or {}) do
+                if o.next then assert(d.nodes[o.next], f .. ": " .. name .. " option -> " .. o.next) end
+            end
+        end
+    end
 end)
 
 test("flags and events", function()

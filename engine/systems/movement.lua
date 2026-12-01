@@ -26,6 +26,28 @@ return function(level)
     function system:process(e, dt)
         if e.removed then return end
         local vx, vy = e.vel.x, e.vel.y
+
+        -- Ruutujen vaikutus: slow hidastaa, slippery (jää) tekee liikkeestä liukasta
+        if e.collider and not e.flying then
+            local cx, cy = level.map:toTile(e.pos.x + e.size.w / 2, e.pos.y + e.size.h / 2)
+            local mult = 1
+            if level.map:hasProp(cx, cy, "slow") then mult = mult * 0.55 end
+            if (e.slowed or 0) > 0 then
+                e.slowed = e.slowed - dt
+                mult = mult * 0.4
+            end
+            vx, vy = vx * mult, vy * mult
+            if level.map:hasProp(cx, cy, "slippery") then
+                e.slide = e.slide or { x = 0, y = 0 }
+                local k = math.min(1, dt * 1.5)
+                e.slide.x = e.slide.x + (vx - e.slide.x) * k
+                e.slide.y = e.slide.y + (vy - e.slide.y) * k
+                vx, vy = e.slide.x, e.slide.y
+            else
+                e.slide = { x = vx, y = vy }
+            end
+        end
+
         if e.knock then
             vx, vy = vx + e.knock.x, vy + e.knock.y
             e.knock.t = e.knock.t - dt
@@ -36,7 +58,7 @@ return function(level)
             e.facing = steer.facingOf(e.vel.x, e.vel.y)
             if e.vel.x ~= 0 then e.hfacing = e.vel.x < 0 and "left" or "right" end
         end
-        if vx == 0 and vy == 0 then return end
+        if math.abs(vx) < 0.01 and math.abs(vy) < 0.01 then return end
 
         local goalX, goalY = e.pos.x + vx * dt, e.pos.y + vy * dt
         if e.collider and level.bump:hasItem(e) then
@@ -45,9 +67,23 @@ return function(level)
             for i = 1, len do
                 local col = cols[i]
                 if col.other.isTile then
+                    if e.slide then
+                        -- liukuessa seinään törmäys pysäyttää liukuman sen suunnassa
+                        if col.normal.x ~= 0 then e.slide.x = 0 end
+                        if col.normal.y ~= 0 then e.slide.y = 0 end
+                    end
                     behaviours.hook(e, "onHitWall", level, col.other.tx, col.other.ty, col.normal)
                 else
-                    behaviours.hook(e, "onTouch", level, col.other)
+                    local o = col.other
+                    -- työnnettävä (laatikko): pelaaja tai muu työntäjä siirtää sitä
+                    if o.pushable and e.canPush ~= false and col.type == "slide" then
+                        local px, py = vx * dt, vy * dt
+                        if col.normal.x ~= 0 then py = 0 else px = 0 end
+                        local ox, oy = level.bump:move(o, o.pos.x + px, o.pos.y + py, moveFilter)
+                        o.pos.x, o.pos.y = ox, oy
+                        level.events.emit("pushed", o, e)
+                    end
+                    behaviours.hook(e, "onTouch", level, o)
                 end
             end
         else

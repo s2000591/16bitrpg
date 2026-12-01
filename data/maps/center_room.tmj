@@ -11,7 +11,7 @@
  "type": "map",
  "version": "1.10",
  "nextlayerid": 3,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "description",
@@ -225,6 +225,30 @@
      "height": 0,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 2,
+     "name": "",
+     "type": "ghost",
+     "point": true,
+     "x": 56.0,
+     "y": 88.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "interact.dialogue",
+       "type": "string",
+       "value": "mine_guide"
+      },
+      {
+       "name": "displayName",
+       "type": "string",
+       "value": "Mine safety guide"
+      }
+     ]
     }
    ]
   }

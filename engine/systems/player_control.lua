@@ -32,6 +32,9 @@ return function(level)
         if input:pressed("interact") then
             level.events.emit("player_interact", e)
         end
+        if input:pressed("buzzer") then
+            level.events.emit("push_state", "states.melody", nil)
+        end
     end
 
     return system

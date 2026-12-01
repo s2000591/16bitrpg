@@ -17,17 +17,21 @@ love .
 All libraries are included in `lib/`, so nothing else needs installing.
 `conf.lua` turns the console on, so `print()` output is visible on Windows.
 
-**Controls**: WASD / arrows to move, Space or J to attack, E to interact,
+The game starts in the **teleport hub**, which leads to every level.
+
+**Controls**: WASD / arrows to move, Space or J to attack (also breaks bushes
+and soft walls), E to interact, M to play the robot's buzzer (notes 1-5),
 Esc or P to pause, F11 fullscreen. A gamepad works too.
 
 **Debug keys**: F1 colliders, F2 stats, F3 field of view on/off,
-F5 new level (new seed), F6 restart the same level.
+F4 teleport hub, F5 new level (new seed), F6 restart the same level.
 
 Code changes are reloaded while the game runs (lurker), so behaviours can be
 tweaked without restarting.
 
 How the engine works: see **[ENGINE.md](ENGINE.md)** (in Finnish).
 Map generators with pictures: **[GENERATORS.md](GENERATORS.md)**.
+Levels, creatures, quests and puzzles: **[LEVELS.md](LEVELS.md)**.
 
 ## Tools
 

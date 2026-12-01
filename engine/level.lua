@@ -21,6 +21,9 @@ local behaviours = require("engine.behaviours")
 local events = require("engine.events")
 local flags = require("engine.flags")
 local steer = require("engine.steer")
+local signals = require("engine.signals")
+local lighting = require("engine.lighting")
+local assets = require("engine.assets")
 
 local Level = {}
 Level.__index = Level
@@ -28,8 +31,10 @@ Level.__index = Level
 -- Järjestelmät päivitysjärjestyksessä. Uuden järjestelmän voi lisätä tähän.
 Level.systemModules = {
     "engine.systems.player_control",
+    "engine.systems.interact",
     "engine.systems.behaviour",
     "engine.systems.movement",
+    "engine.systems.puzzle",
     "engine.systems.combat",
     "engine.systems.status",
     "engine.systems.lifetime",
@@ -49,6 +54,7 @@ function Level.load(name, seed)
     self.events = events
     self.flags = flags
     self.time = 0
+    signals.clear()
 
     self.tileset = Tileset.load(self.def.tileset or "assets/tiles/tileset.tsj")
     local objects
@@ -96,13 +102,43 @@ function Level.load(name, seed)
     end
     self.player = self:spawn(self.def.player or "robot", start[1], start[2])
 
-    -- Satunnaiset olennot
-    for _, s in ipairs(self.def.spawns or {}) do
-        for _ = 1, s.count or 1 do
-            local tx, ty = self:randomFloor(s.minDistance or 6)
-            if tx then self:spawn(s.prefab, self.map:tileCenter(tx, ty)) end
+    -- Paluuteleportti teleporttihuoneeseen pelaajan viereen
+    if self.def.returnPad ~= false and name ~= "hub" then
+        local ptx, pty = self.map:toTile(start[1], start[2])
+        for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 2, 0 }, { 0, 2 } }) do
+            if not self.map:isSolid(ptx + d[1], pty + d[2]) then
+                local x, y = self.map:tileCenter(ptx + d[1], pty + d[2])
+                self:spawn("teleporter", x, y, { interact = { level = "hub", prompt = "Return to hub" } })
+                break
+            end
         end
     end
+
+    -- Satunnaiset olennot
+    -- spawns = { { prefab, count, minDistance, on = { "grass" }, props = {...} } }
+    for _, s in ipairs(self.def.spawns or {}) do
+        local on
+        if s.on then
+            on = {}
+            for _, n in ipairs(s.on) do on[n] = true end
+        end
+        for _ = 1, s.count or 1 do
+            local tx, ty = self:randomFloor(s.minDistance or 6, on)
+            if tx then
+                local x, y = self.map:tileCenter(tx, ty)
+                self:spawn(s.prefab, x, y, s.props and entities.deepCopy(s.props))
+            end
+        end
+    end
+
+    -- Kenttäsimulaatiot (engine/simulations/<type>.lua)
+    self.sims = {}
+    for _, sdef in ipairs(self.def.simulations or {}) do
+        local sim = require("engine.simulations." .. sdef.type)(self, sdef)
+        sim.type = sdef.type
+        table.insert(self.sims, sim)
+    end
+    if self.def.onLoad then self.def.onLoad(self) end
 
     self.ecs:refresh()
     self:updateFov(true)
@@ -138,9 +174,17 @@ function Level:startTile()
     return floors[1][1], floors[1][2]
 end
 
--- Satunnainen lattiaruutu vähintään minDistance ruudun päässä pelaajasta
-function Level:randomFloor(minDistance)
+-- Satunnainen lattiaruutu vähintään minDistance ruudun päässä pelaajasta.
+-- on = { ruudun nimi = true } rajaa ruututyyppeihin.
+function Level:randomFloor(minDistance, on)
     local floors = self.map:floorTiles()
+    if on then
+        local list = {}
+        for _, f in ipairs(floors) do
+            if on[self.map.tileset:prop(self.map:get(f[1], f[2]), "name") or ""] then table.insert(list, f) end
+        end
+        if #list > 0 then floors = list end
+    end
     local ptx, pty
     if self.player then ptx, pty = self.map:toTile(steer.center(self.player)) end
     for _ = 1, 200 do
@@ -350,17 +394,21 @@ local function isUpdateSystem(_, system) return not system.isDraw end
 function Level:update(dt)
     self.time = self.time + dt
     self.ecs:update(dt, isUpdateSystem)
+    for _, sim in ipairs(self.sims) do sim:update(dt) end
     self:updateFov(false)
 end
 
 -- Piirtää kentän kameran näkemältä alueelta (x, y, w, h)
 function Level:draw(x, y, w, h, debug)
     self.map:draw(x, y, w, h, self.fov and function(tx, ty) return self:tileLight(tx, ty) end)
+    for _, sim in ipairs(self.sims) do
+        if sim.draw then sim:draw(x, y, w, h) end
+    end
 
     -- Olennot piirtojärjestykseen: ensin z, sitten alareunan y
     local list = {}
     for _, e in ipairs(self.ecs.entities) do
-        if not e.removed and (e.sprite or e.shape) then
+        if not e.removed and (e.sprite or e.shape or e.beam) then
             local ex, ey = e.pos.x, e.pos.y
             if ex + e.size.w + 32 > x and ex - 32 < x + w and ey + e.size.h + 32 > y and ey - 32 < y + h
                 and (e.player or self:isVisible(steer.center(e))) then
@@ -375,6 +423,10 @@ function Level:draw(x, y, w, h, debug)
     end)
     local render = require("engine.render")
     for _, e in ipairs(list) do render.entity(e) end
+    lighting.draw(self, x, y, w, h)
+    local font = assets.font(8)
+    love.graphics.setFont(font)
+    for _, e in ipairs(list) do render.speech(e, font) end
 
     if debug and debug.showColliders then render.debugColliders(self, x, y, w, h) end
 end

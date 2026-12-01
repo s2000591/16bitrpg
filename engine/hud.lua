@@ -3,6 +3,8 @@
 local events = require("engine.events")
 local assets = require("engine.assets")
 local config = require("config")
+local quests = require("engine.quests")
+local flags = require("engine.flags")
 
 local hud = { messages = {} }
 
@@ -34,6 +36,44 @@ function hud.draw(level, debug)
             if i <= p.health.hp then love.graphics.setColor(0.4, 0.9, 1, 1) else love.graphics.setColor(0.2, 0.25, 0.3, 1) end
             love.graphics.rectangle("fill", 6 + (i - 1) * 8, 6, 6, 6)
         end
+    end
+
+    -- Tehtävät vasemmassa yläkulmassa
+    local qy = 16
+    for _, q in ipairs(quests.active()) do
+        love.graphics.setColor(0, 0, 0, 0.5)
+        love.graphics.rectangle("fill", 4, qy - 1, math.max(font:getWidth(q.title), font:getWidth("- " .. q.step)) + 6, 21)
+        love.graphics.setColor(1, 0.85, 0.4, 1)
+        love.graphics.print(q.title, 7, qy)
+        love.graphics.setColor(0.85, 0.85, 0.8, 1)
+        love.graphics.print("- " .. q.step, 7, qy + 10)
+        qy = qy + 24
+    end
+
+    -- Esineet oikeassa yläkulmassa
+    local items = {}
+    for k, v in pairs(flags.values) do
+        local name = k:match("^item%.(.+)$")
+        if name and v > 0 then table.insert(items, name .. " x" .. v) end
+    end
+    table.sort(items)
+    if #items > 0 and not (debug and debug.showStats) then
+        local text = table.concat(items, "  ")
+        love.graphics.setColor(0, 0, 0, 0.5)
+        love.graphics.rectangle("fill", W - font:getWidth(text) - 10, 3, font:getWidth(text) + 6, 11)
+        love.graphics.setColor(0.9, 0.9, 0.7, 1)
+        love.graphics.print(text, W - font:getWidth(text) - 7, 4)
+    end
+
+    -- Vuorovaikutuskehote
+    local f = level.focus
+    if f and not f.removed and f.interact then
+        local text = "[E] " .. (f.interact.prompt or f.displayName or "Use")
+        local tw = font:getWidth(text)
+        love.graphics.setColor(0, 0, 0, 0.7)
+        love.graphics.rectangle("fill", W / 2 - tw / 2 - 4, H - 70, tw + 8, 12)
+        love.graphics.setColor(0.6, 1, 0.8, 1)
+        love.graphics.print(text, math.floor(W / 2 - tw / 2), H - 68)
     end
 
     -- Viestit alareunassa

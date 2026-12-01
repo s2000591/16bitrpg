@@ -1,12 +1,12 @@
 {
  "columns": 8,
  "image": "tileset.png",
- "imageheight": 64,
+ "imageheight": 96,
  "imagewidth": 128,
  "margin": 0,
  "name": "tileset",
  "spacing": 0,
- "tilecount": 32,
+ "tilecount": 48,
  "tiledversion": "1.10.2",
  "tileheight": 16,
  "tilewidth": 16,
@@ -165,6 +165,11 @@
      "name": "opaque",
      "type": "bool",
      "value": true
+    },
+    {
+     "name": "breakable",
+     "type": "bool",
+     "value": true
     }
    ]
   },
@@ -305,6 +310,11 @@
      "name": "diggable",
      "type": "bool",
      "value": true
+    },
+    {
+     "name": "breakable",
+     "type": "bool",
+     "value": true
     }
    ]
   },
@@ -320,6 +330,11 @@
      "name": "solid",
      "type": "bool",
      "value": true
+    },
+    {
+     "name": "breakable",
+     "type": "bool",
+     "value": true
     }
    ]
   },
@@ -330,6 +345,11 @@
      "name": "name",
      "type": "string",
      "value": "honey"
+    },
+    {
+     "name": "slow",
+     "type": "bool",
+     "value": true
     }
    ]
   },
@@ -390,6 +410,11 @@
      "name": "name",
      "type": "string",
      "value": "ice"
+    },
+    {
+     "name": "slippery",
+     "type": "bool",
+     "value": true
     }
    ]
   },
@@ -445,6 +470,256 @@
      "name": "opaque",
      "type": "bool",
      "value": false
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "web"
+    },
+    {
+     "name": "slow",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "mold"
+    },
+    {
+     "name": "slow",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "breakable",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "cheese_wall"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "diggable",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "breakable",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "piston"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "piston_slot"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fence"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "opaque",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "crops"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wood_floor"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "house_wall"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "well"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "opaque",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pad"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "glass"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "opaque",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "snow"
+    },
+    {
+     "name": "slow",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "frozen"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "opaque",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pipe"
+    },
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
     }
    ]
   }

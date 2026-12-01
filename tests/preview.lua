@@ -40,7 +40,19 @@ function M.run(only)
                 love.graphics.setCanvas()
                 local file = string.format("preview/%s__%s.png", name, preset.name)
                 canvas:newImageData():encode("png", file)
-                local _, regions = mapgen.regions(map)
+                local regionOf, regions = mapgen.regions(map)
+                if regions > 1 and os.getenv("DEBUG_REGIONS") then
+                    local seen = {}
+                    for ty = 0, map.height - 1 do
+                        for tx = 0, map.width - 1 do
+                            local r = regionOf[map:index(tx, ty)]
+                            if r and not seen[r] then
+                                seen[r] = true
+                                print("  region", r, tx, ty, map.tileset:prop(map:get(tx, ty), "name"))
+                            end
+                        end
+                    end
+                end
                 print(string.format("ok    %-12s %-16s %4dx%-3d %6.0f ms  regions %d",
                     name, preset.name, map.width, map.height, ms, regions))
                 count = count + 1

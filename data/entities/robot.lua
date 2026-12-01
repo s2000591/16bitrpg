@@ -9,6 +9,7 @@ return {
     z = 1,
     health = { hp = 5, invulnTime = 1.0 },
     attack = { hitbox = "slash", reach = 11, cooldown = 0.35 },
+    light = { radius = 72, color = { 1, 0.95, 0.8 } },   -- lamppu pimeissä kentissä
     sprite = {
         image = "assets/sprites/robot.png",
         frameWidth = 16, frameHeight = 16,

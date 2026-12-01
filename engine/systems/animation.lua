@@ -20,9 +20,12 @@ local assets = require("engine.assets")
 
 local function build(sprite)
     local img = assets.image(sprite.image)
-    local grid = anim8.newGrid(sprite.frameWidth, sprite.frameHeight, img:getWidth(), img:getHeight())
+    -- Ilman animaatioita koko kuva on yksi ruutu
+    local fw = sprite.frameWidth or img:getWidth()
+    local fh = sprite.frameHeight or img:getHeight()
+    local grid = anim8.newGrid(fw, fh, img:getWidth(), img:getHeight())
     local list = {}
-    for name, a in pairs(sprite.anims) do
+    for name, a in pairs(sprite.anims or { idle = { 1, 1, 1 } }) do
         list[name] = anim8.newAnimation(grid(a[1], a[2]), a[3] or 0.2)
     end
     return img, list

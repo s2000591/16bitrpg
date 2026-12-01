@@ -17,6 +17,7 @@ function M.install()
         frame = frame + 1
         press = {}
         local play = Gamestate.current()
+        if frame == 1 then play:load("labyrinth_test", 7) end
         local level = play.level
         if frame < 90 then mx, my = 1, 0
         elseif frame < 150 then mx, my = 0, 1

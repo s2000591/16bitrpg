@@ -110,7 +110,20 @@ TILE_DEFS = [
     ("ruin_floor", {}), ("ruin_wall", {"solid": True, "diggable": True}), ("bridge", {}),
     ("ice", {}), ("rock", {"solid": True}), ("moss", {}), ("mushroom", {}),
     ("chasm", {"solid": True, "opaque": False}),
+    ("web", {"slow": True}), ("mold", {"slow": True}),
+    ("cheese_wall", {"solid": True, "diggable": True, "breakable": True}),
+    ("piston", {"solid": True}), ("piston_slot", {}), ("fence", {"solid": True, "opaque": False}),
+    ("crops", {}), ("wood_floor", {}), ("house_wall", {"solid": True}),
+    ("well", {"solid": True, "opaque": False}), ("carpet", {}), ("pad", {}),
+    ("glass", {"solid": True, "opaque": False}), ("snow", {}),
+    ("frozen", {"solid": True, "opaque": False}), ("pipe", {"solid": True}),
 ]
+
+# Lisäominaisuuksia olemassa oleville ruuduille
+EXTRA_PROPS = {
+    "bush": {"breakable": True}, "fungus_wall": {"breakable": True}, "wax_wall": {"breakable": True},
+    "honey": {"slow": True}, "ice": {"slippery": True}, "snow": {"slow": True}, "mold": {"breakable": True},
+}
 
 
 def write_tsj(count, cols, rows):
@@ -118,7 +131,7 @@ def write_tsj(count, cols, rows):
     tiles = []
     for i, (name, props) in enumerate(TILE_DEFS[:count]):
         p = [{"name": "name", "type": "string", "value": name}]
-        for k, v in props.items():
+        for k, v in list(props.items()) + list(EXTRA_PROPS.get(name, {}).items()):
             p.append({"name": k, "type": "bool", "value": v})
         tiles.append({"id": i, "properties": p})
     tsj = {"columns": cols, "image": "tileset.png", "imageheight": rows * T, "imagewidth": cols * T,
@@ -218,6 +231,70 @@ def extra_tiles():
     out.append(t)
     t = Image.new("RGBA", (T, T), (8, 8, 12, 255))                               # chasm
     rect(t, 0, 0, T, 2, (40, 36, 34, 255))
+    out.append(t)
+    return out + more_tiles()
+
+
+def more_tiles():
+    out = []
+    t = noise_tile((104, 88, 66, 255), [(90, 74, 56, 255)], 20)                  # web
+    for i in range(T):
+        put(t, i, i, (230, 230, 230, 255)); put(t, T - 1 - i, i, (230, 230, 230, 255))
+        put(t, 8, i, (200, 200, 200, 255)); put(t, i, 8, (200, 200, 200, 255))
+    out.append(t)
+    out.append(noise_tile((96, 110, 70, 255), [(140, 160, 90, 255), (200, 210, 160, 255)], 60))   # mold
+    t = Image.new("RGBA", (T, T), (220, 180, 60, 255))                           # cheese_wall
+    rect(t, 0, 0, T, 3, (250, 220, 110, 255))
+    for (x, y, r) in [(4, 7, 2), (11, 11, 2), (12, 5, 1), (5, 13, 1)]:
+        blob(t, x, y, r, (180, 140, 40, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (90, 96, 104, 255))                            # piston
+    rect(t, 1, 1, 14, 14, (130, 136, 146, 255)); rect(t, 3, 3, 10, 10, (90, 96, 104, 255))
+    rect(t, 7, 0, 2, T, (200, 170, 40, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (70, 78, 86, 255))                             # piston_slot
+    rect(t, 1, 1, 14, 1, (40, 44, 50, 255)); rect(t, 1, 14, 14, 1, (40, 44, 50, 255))
+    rect(t, 1, 1, 1, 14, (40, 44, 50, 255)); rect(t, 14, 1, 1, 14, (40, 44, 50, 255))
+    out.append(t)
+    t = noise_tile((70, 120, 56, 255), [(58, 104, 46, 255)], 30)                  # fence
+    rect(t, 0, 6, T, 2, (150, 110, 70, 255)); rect(t, 0, 11, T, 2, (150, 110, 70, 255))
+    for x in (2, 13):
+        rect(t, x, 3, 2, 12, (120, 86, 52, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (110, 80, 50, 255))                            # crops
+    for x in range(1, T, 4):
+        rect(t, x, 0, 2, T, (150, 170, 60, 255))
+        for y in range(1, T, 3):
+            put(t, x, y, (220, 200, 80, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (150, 104, 62, 255))                           # wood_floor
+    for y in range(0, T, 4):
+        rect(t, 0, y, T, 1, (120, 82, 48, 255))
+        rect(t, (y * 3) % T, y, 1, 4, (120, 82, 48, 255))
+    out.append(t)
+    out.append(bricks((180, 160, 130, 255), (140, 120, 96, 255), (120, 70, 50, 255)))               # house_wall
+    t = noise_tile((70, 120, 56, 255), [(58, 104, 46, 255)], 20)                  # well
+    blob(t, 8, 8, 7, (130, 130, 136, 255)); blob(t, 8, 8, 5, (30, 60, 110, 255)); blob(t, 7, 7, 1, (120, 170, 220, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (110, 30, 40, 255))                            # carpet
+    rect(t, 0, 0, T, 1, (200, 160, 60, 255)); rect(t, 0, 15, T, 1, (200, 160, 60, 255))
+    for i in range(0, T, 4):
+        put(t, i + 2, 8, (200, 160, 60, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (40, 44, 60, 255))                             # pad
+    blob(t, 8, 8, 7, (60, 120, 160, 255)); blob(t, 8, 8, 5, (40, 44, 60, 255)); blob(t, 8, 8, 2, (120, 220, 255, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (150, 200, 220, 255))                          # glass
+    rect(t, 0, 0, T, 1, (220, 240, 250, 255)); rect(t, 3, 3, 1, 6, (230, 245, 255, 255)); rect(t, 5, 3, 1, 3, (230, 245, 255, 255))
+    out.append(t)
+    out.append(noise_tile((230, 236, 244, 255), [(210, 220, 232, 255), (250, 250, 255, 255)], 40))  # snow
+    t = noise_tile((170, 210, 230, 255), [(200, 230, 245, 255)], 30)             # frozen
+    rect(t, 5, 4, 6, 7, (140, 100, 90, 255)); rect(t, 6, 3, 2, 2, (140, 100, 90, 255))
+    rect(t, 1, 1, 14, 1, (235, 250, 255, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (60, 66, 72, 255))                             # pipe
+    rect(t, 0, 4, T, 8, (120, 130, 140, 255)); rect(t, 0, 5, T, 2, (170, 180, 190, 255))
+    rect(t, 6, 3, 4, 10, (90, 96, 104, 255))
     out.append(t)
     return out
 

@@ -20,7 +20,7 @@ local config = {
     },
 
     -- Aloituskenttä (data/levels/<nimi>.lua)
-    startLevel = "labyrinth_test",
+    startLevel = "hub",
 }
 
 return config

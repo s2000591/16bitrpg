@@ -80,19 +80,18 @@ return {
 | `Grid.cheapestPath(...)` | Painotettu reitinhaku (mutkittelevat polut ja tunnelit) |
 | `Grid.line`, `Grid:ellipse`, `Grid:brushLine`, `Grid:rect` | Piirtäminen |
 
-## Ideoita jatkoon
+## Toteutetut ideat ja jatko
 
-- **Elävä labyrintti:** Maze-sääntöä (B3/S12345) ajetaan hitaasti pelin
-  aikana, niin että seinät kasvavat ja muuttuvat. Rakentajat, jotka ovat
-  menettäneet rytminsä.
-- **Rytmikenttä:** soluautomaatti etenee musiikin tahdissa, yksi sukupolvi
-  per tahti.
-- **Muurahaispesän feromonit:** muurahaiset kulkevat physarum-tyylisillä
-  hajujäljillä, ja pelaaja voi ohjata niitä hajulla.
-- **Generaattoreiden yhdistely:** kenttä paloista, esim. metsä, jonka
-  keskellä on raunioita, tai luola, johon on kaivettu kaivos.
-- **Wave Function Collapse:** käsin piirretyistä esimerkeistä oppiva
-  generaattori, esimerkiksi kylille ja avaruusasemalle.
+Kenttäsimulaatioina (ks. ENGINE.md) on jo toteutettu elävä labyrintti
+(Maze-sääntö pyörii pelin aikana), rytmikenttä (männät tahdissa), muurahaisten
+feromonit ja leviävä home. Generaattoreina on toteutettu WFC, yhdistelmä ja
+kylä.
+
+Jatkoideoita:
+- DLA-kristallit ja limasieni simulaatioina, jotka kasvavat pelin aikana
+- WFC:n esimerkit suoraan Tiled-kartoista
+- Generaattorit, jotka palauttavat olentoja ja puzzle-osia (kuten kylä ja
+  muurahaispesä jo tekevät)
 
 
 ## Sisällys
@@ -101,7 +100,9 @@ return {
 - [burrows](#burrows): Satunnaiskävelijät kaivavat tunneleita (päästäiset, juoppo kävelijä)
 - [cave](#cave): Orgaaniset luolat soluautomaatilla (Life-tyyppinen sääntö)
 - [circular](#circular): Pyöreä labyrintti renkaineen ja keskussaleineen
+- [composite](#composite): Yhdistelmä: useampi generaattori samaan karttaan omiin alueisiinsa
 - [crystal](#crystal): Kristalliluola: luolan seinistä kasvaa haarautuvia kristalleja (DLA)
+- [custom](#custom): Kenttäkohtainen build-funktio kentän määrittelyssä
 - [dungeon](#dungeon): Huoneet + labyrintti + ovet (Rooms and Mazes), umpikujat karsittu
 - [forest](#forest): Metsä: puut kohinan ja Poisson-levityksen mukaan, aukiot, joki ja polut
 - [honeycomb](#honeycomb): Mehiläiskenno: kuusikulmiokennot, labyrintti kennojen läpi, hunajakennot
@@ -113,7 +114,9 @@ return {
 - [rooms](#rooms): Huoneet ja käytävät (rotLove: Digger, Uniform, Rogue, Brogue)
 - [ruins](#ruins): Rauniokaupunki: BSP-korttelit, rakennukset, rappeutuminen ja kasvillisuus
 - [turmite](#turmite): Turmiitit (Langtonin muurahainen): minotaurin kaivusääntö
+- [village](#village): Kylä: aukio, kaivo, talot, pellot, kanatarha, polut ja metsäreuna; asukkaat
 - [voronoi](#voronoi): Voronoi-solut huoneina, Lloyd-relaksaatio, erikoissolut (vesi, kuilu, sammal)
+- [wfc](#wfc): Wave Function Collapse: oppii rakenteen käsin piirretystä esimerkistä
 
 ## ant_nest
 
@@ -140,6 +143,7 @@ ruokavarastot. Tarinassa muurahaispesä on järjestelmän tietokone.
 | `extraTunnels` | `0.25` | ylimääräisten tunneleiden osuus (silmukat) |
 | `gardens` | `0.25` | sienitarhakammioiden osuus |
 | `stores` | `0.15` | ruokavarastojen osuus |
+| `ants` | `0` | muurahaisia pesän suulle (olentoina) |
 | `wall` | `"earth_wall"` | maa |
 | `floor` | `"earth_floor"` | tunneli |
 | `surfaceTile` | `"grass"` | pinta |
@@ -284,6 +288,44 @@ tasan yksi reitti, ellei braid-asetus lisää silmukoita.
 ![circular/wide_open](docs/generators/circular__wide_open.png)
 
 
+## composite
+
+```
+Yhdistelmä: kartta koostetaan useammasta generaattorista. Jokainen osa
+generoidaan omaan suorakulmioonsa, ja myöhempi osa piirtyy aiemman päälle.
+Lopuksi kaikki yhdistetään (kuten muissakin generaattoreissa).
+
+  map = { generator = "composite", width = 80, height = 50, parts = {
+      { generator = "forest" },                              -- koko kartta
+      { generator = "ruins", rect = { 20, 12, 40, 26 } },    -- keskelle
+  } }
+rect = { x, y, w, h } ruutuina; ilman rectiä osa täyttää koko kartan.
+Osan muut kentät ovat sen generaattorin säätöjä.
+```
+
+| Säätö | Oletus | Selitys |
+|---|---|---|
+| `parts` | `{  }` | osat: { generator = ..., rect = {x, y, w, h}, ...säädöt } |
+| `wall` | `"wall"` | täyte |
+| `floor` | `"floor"` | yhdistämisen ruutu |
+| `width` | `80` | leveys |
+| `height` | `50` | korkeus |
+
+**Esimerkit** (`love . --preview composite`):
+
+*forest_ruins*: `floor = "path", parts = { table: 0x7fdbf1132d10, table: 0x7fdbf1132d58 }, wall = "tree"`  
+![composite/forest_ruins](docs/generators/composite__forest_ruins.png)
+
+*cave_and_mine*: `parts = { table: 0x7fdbf1132f88, table: 0x7fdbf114a148 }, wall = "rock"`  
+![composite/cave_and_mine](docs/generators/composite__cave_and_mine.png)
+
+*maze_in_forest*: `floor = "path", parts = { table: 0x7fdbf114a378, table: 0x7fdbf114a3f8 }, wall = "tree"`  
+![composite/maze_in_forest](docs/generators/composite__maze_in_forest.png)
+
+*hive_in_cave*: `parts = { table: 0x7fdbf1133e48, table: 0x7fdbf1133ef8 }, wall = "rock"`  
+![composite/hive_in_cave](docs/generators/composite__hive_in_cave.png)
+
+
 ## crystal
 
 ```
@@ -327,6 +369,24 @@ Tarinassa mineraaleja keräävät eliöt kasvattavat resonoivia kristalleja.
 
 *crystal_forest*: `branching = 0.3, fill = 0.4, particles = 1000, seeds = 28`  
 ![crystal/crystal_forest](docs/generators/crystal__crystal_forest.png)
+
+
+## custom
+
+```
+Kenttäkohtainen rakennusfunktio: kentän määrittely antaa build-funktion,
+joka tekee kartan itse (usein muiden generaattoreiden ja Gridin avulla).
+  map = { generator = "custom", width = 60, height = 30,
+          build = function(map, opts, rng, reserved) ... return objects end }
+```
+
+| Säätö | Oletus | Selitys |
+|---|---|---|
+| `build` | `nil` | function(map, opts, rng, reserved) -> objektit |
+| `wall` | `"wall"` | täyte |
+| `floor` | `"floor"` | yhdistämisen ruutu |
+| `width` | `60` | leveys |
+| `height` | `40` | korkeus |
 
 
 ## dungeon
@@ -802,6 +862,43 @@ ruudun tilaan 0, se on "rakentajan korjaama" seinä.
 ![turmite/swarm](docs/generators/turmite__swarm.png)
 
 
+## village
+
+```
+Kylä: aukio ja kaivo keskellä, talot sen ympärillä, pellot, kanatarha,
+polut taloista aukiolle ja metsä reunoilla. Palauttaa olennot: asukkaat
+talojensa oville, kanat tarhaan ja lehmät laitumelle.
+
+Asukkaat annetaan kentän määrittelyssä:
+  residents = { { name = "Old Aino", dialogue = "aino", sprite = 2 }, ... }
+Tarinassa kyläläiset ovat maaseudun "koalitio", joka elää yksinkertaista
+elämää eikä tiedä, mitä maan alla tapahtuu.
+```
+
+| Säätö | Oletus | Selitys |
+|---|---|---|
+| `houses` | `7` | talojen määrä (yritetään) |
+| `fields` | `3` | peltojen määrä |
+| `pen` | `true` | kanatarha |
+| `chickens` | `8` | kanoja tarhaan |
+| `cows` | `3` | lehmiä laitumelle |
+| `forestDepth` | `4` | reunametsän paksuus |
+| `residents` | `{  }` | asukkaat: { name, dialogue, sprite (1-5) } |
+| `wall` | `"tree"` | reunan ruutu |
+| `floor` | `"grass"` | maa |
+| `carve` | `"path"` | yhdistämisen ruutu |
+| `width` | `72` | leveys |
+| `height` | `48` | korkeus |
+
+**Esimerkit** (`love . --preview village`):
+
+*village*  
+![village/village](docs/generators/village__village.png)
+
+*hamlet*: `fields = 2, height = 40, houses = 4, width = 56`  
+![village/hamlet](docs/generators/village__hamlet.png)
+
+
 ## voronoi
 
 ```
@@ -840,4 +937,47 @@ vaihtelevia "huoneita", jotka eivät ole suorakulmioita.
 
 *raw*: `cells = 45, relax = 0`  
 ![voronoi/raw](docs/generators/voronoi__raw.png)
+
+
+## wfc
+
+```
+Wave Function Collapse (Maxim Guminin "overlapping model").
+
+Generaattori oppii käsin piirretystä esimerkistä: esimerkistä poimitaan
+kaikki N×N-kokoiset palat (myös käännettyinä ja peilattuina), ja lopputulos
+kootaan niin, että jokainen sen N×N-pala esiintyy esimerkissä. Ruutu
+kerrallaan valitaan se kohta, jossa on vähiten vaihtoehtoja, arvotaan pala
+ja rajoitukset leviävät naapureihin (kuin sudokussa). Ristiriidan sattuessa
+aloitetaan alusta.
+
+Esimerkit ovat tekstiä: merkki = ruutu (legend). Oman esimerkin voi antaa
+kentässä: sample = { "#####", "#...#", ... }, legend = { ["#"] = "wall", ... }
+```
+
+| Säätö | Oletus | Selitys |
+|---|---|---|
+| `sample` | `"rooms"` | esimerkki: rooms | caves | village | pipes, tai oma taulukko rivejä |
+| `legend` | `nil` | omalle esimerkille: merkki -> ruutu |
+| `N` | `3` | palan koko (2-4); isompi = uskollisempi esimerkille, hitaampi |
+| `symmetry` | `8` | 1 = vain alkuperäinen, 2 = + peilaus, 8 = kaikki käännöt ja peilaukset |
+| `tries` | `10` | uudelleenyrityksiä ristiriidan sattuessa |
+| `wall` | `"rock"` | reunan ja epäonnistumisen täyte |
+| `floor` | `"floor"` | yhdistämisen ruutu |
+| `width` | `48` | leveys |
+| `height` | `32` | korkeus |
+
+**Esimerkit** (`love . --preview wfc`):
+
+*rooms*: `floor = "metal_floor", sample = "rooms", wall = "metal_wall"`  
+![wfc/rooms](docs/generators/wfc__rooms.png)
+
+*caves*: `sample = "caves"`  
+![wfc/caves](docs/generators/wfc__caves.png)
+
+*village*: `floor = "path", sample = "village", symmetry = 2, wall = "tree"`  
+![wfc/village](docs/generators/wfc__village.png)
+
+*pipes*: `floor = "metal_floor", sample = "pipes", wall = "metal_wall"`  
+![wfc/pipes](docs/generators/wfc__pipes.png)
 

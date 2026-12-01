@@ -17,6 +17,24 @@ local Tileset = require("engine.tileset")
 
 local tiled = {}
 
+-- Tiledin ominaisuuksissa pistenimi tekee sisäkkäisen taulun:
+-- "interact.level" = "forest"  ->  { interact = { level = "forest" } }
+local function expandDotted(props)
+    local out = {}
+    for k, v in pairs(props) do
+        local t = out
+        local parts = {}
+        for part in k:gmatch("[^%.]+") do table.insert(parts, part) end
+        for i = 1, #parts - 1 do
+            t[parts[i]] = t[parts[i]] or {}
+            t = t[parts[i]]
+        end
+        t[parts[#parts]] = v
+    end
+    return out
+end
+tiled.expandDotted = expandDotted
+
 local GID_MASK = 0x1FFFFFFF -- Tiled tallentaa peilaukset gidin ylimpiin bitteihin
 
 function tiled.load(path)
@@ -57,7 +75,7 @@ function tiled.load(path)
                         type = (o.type ~= nil and o.type ~= "") and o.type or o.class,
                         x = o.x, y = y,
                         width = o.width or 0, height = o.height or 0,
-                        props = Tileset.parseProperties(o.properties),
+                        props = expandDotted(Tileset.parseProperties(o.properties)),
                         layer = layer.name,
                     })
                 end

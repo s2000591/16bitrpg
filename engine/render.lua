@@ -24,8 +24,16 @@ function render.entity(e)
 
     if e.sprite and e.sprite._anims then
         local s = e.sprite
-        if flash then love.graphics.setColor(1, 0.35, 0.35, a) else love.graphics.setColor(1, 1, 1, a) end
-        s._anims[s._current]:draw(s._image, x + (s.offsetX or 0), y + (s.offsetY or 0))
+        local t = s.tint or { 1, 1, 1 }
+        if flash then love.graphics.setColor(1, 0.35, 0.35, a) else love.graphics.setColor(t[1], t[2], t[3], a) end
+        local sc = s.scale or 1
+        s._anims[s._current]:draw(s._image, x + (s.offsetX or 0), y + (s.offsetY or 0), 0, sc, sc)
+    elseif e.beam then
+        local c = e.beam.color or { 1, 1, 1, 1 }
+        love.graphics.setColor(c[1], c[2], c[3], a * (1 - (e.age or 0) / (e.lifetime or 1)))
+        love.graphics.setLineWidth(2)
+        love.graphics.line(e.pos.x + e.size.w / 2, e.pos.y + e.size.h / 2, e.beam.x2, e.beam.y2)
+        love.graphics.setLineWidth(1)
     elseif e.shape then
         local c = e.shape.color or { 1, 0, 1, 1 }
         if flash then
@@ -50,6 +58,23 @@ function render.entity(e)
         love.graphics.setColor(0.9, 0.2, 0.2, 1)
         love.graphics.rectangle("fill", bx, by, w * math.max(0, e.health.hp / e.health.max), 2)
     end
+    love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- Puhekupla olennon yläpuolella: e.say = { text = "...", t = sekunnit }
+function render.speech(e, font)
+    if not e.say or e.say.t <= 0 then return end
+    local text = e.say.text
+    local w = math.min(font:getWidth(text), 140)
+    local _, lines = font:getWrap(text, 140)
+    local h = #lines * font:getHeight()
+    local cx = math.floor(e.pos.x + e.size.w / 2)
+    local bx, by = math.floor(cx - w / 2 - 3), math.floor(e.pos.y - h - 14)
+    love.graphics.setColor(0.05, 0.05, 0.08, 0.85)
+    love.graphics.rectangle("fill", bx, by, w + 6, h + 4)
+    love.graphics.polygon("fill", cx - 3, by + h + 4, cx + 3, by + h + 4, cx, by + h + 8)
+    love.graphics.setColor(e.say.color or { 0.9, 1, 0.9, 1 })
+    love.graphics.printf(text, bx + 3, by + 2, w, "center")
     love.graphics.setColor(1, 1, 1, 1)
 end
 

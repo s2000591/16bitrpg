@@ -45,7 +45,9 @@ Yksi frame etenee näin:
 | `data/levels/` | Kenttien määrittelyt | **sinä** |
 | `data/maps/` | Tiled-kartat (.tmj) | **sinä** (Tiledillä) |
 | `game/` | Pelin säännöt: havaintoloki, questit, liput | molemmat |
-| `states/` | Pelitilat (peli, tauko, myöhemmin valikko, dialogi...) | molemmat |
+| `data/dialogue/`, `data/quests/`, `data/puzzles/` | Dialogit, tehtävät, soluautomaattipuzzlet | **sinä** |
+| `engine/simulations/` | Kenttäsimulaatiot | molemmat |
+| `states/` | Pelitilat: peli, tauko, dialogi, melodia, soluautomaattipääte | molemmat |
 | `assets/` | Grafiikka ja äänet | **sinä** |
 | `lib/` | Ulkoiset kirjastot (älä muokkaa) | – |
 | `tests/` | Automaattitestit ja automaattiajo | – |
@@ -301,17 +303,73 @@ love . --test     automaattitestit
 love . --smoke    lyhyt automaattiajo, joka ottaa kuvakaappaukset
 love . --preview  generaattoreiden esikatselukuvat
 love . --docs     kirjoittaa GENERATORS.md:n uudelleen
+love . --tour     käy kaikki kentät läpi ja ottaa kuvat
 ```
 
 Testit tarkistavat mm., että jokainen generaattori tekee yhtenäisen kartan,
 olennot eivät synny eivätkä jää seinien sisään, kaivaminen päivittää
 törmäykset ja 20 sekunnin simulaatio pyörii virheittä.
 
+## Vuorovaikutus, dialogit ja tehtävät
+
+- **Vuorovaikutus** (`engine/systems/interact.lua`, `engine/interactions.lua`):
+  lähin olento, jolla on `interact = { kind, prompt, ... }`, näkyy
+  kehotteena, ja E suorittaa sen. Lajit: `talk`, `lever`, `teleport`,
+  `melody`, `automaton`, `read`, `resonate` ja `custom` (käytöksen
+  `onInteract`). Uuden lajin saa lisäämällä funktion `interactions.handlers`-tauluun.
+- **Poimittavat esineet**: `pickup = { item = "nut" }` kerätään
+  koskettamalla. Esineet ovat lippuja (`item.nut`).
+- **Dialogit** (`states/dialogue.lua`, `data/dialogue/*.lua`): solmut,
+  valinnat, ehdot (`cond`) ja vaikutukset (`effect`).
+- **Tehtävät** (`engine/quests.lua`, `data/quests/*.lua`): vaiheet
+  tarkistetaan lipuista, HUD näyttää aktiiviset tehtävät.
+- **Kenttien vaihto**: tapahtuma `change_level`. Teleportti on olento
+  `teleporter`, ja jokaiseen kenttään tulee automaattisesti paluuteleportti.
+- **Päälle avattavat tilat**: tapahtuma `push_state` (dialogi, melodia,
+  soluautomaattipääte). Pelitila avaa ne päivityksen jälkeen.
+
+## Puzzlet ja signaalit
+
+`engine/signals.lua` + `engine/systems/puzzle.lua`: painelaatat, vivut,
+ovet ja työnnettävät laatikot kytketään kanavien nimillä. Melodiakonsoli
+(`states/melody.lua`) ja soluautomaattipääte (`states/automaton.lua`) ovat
+myös kanavalähteitä. Lisää kohdassa [LEVELS.md](LEVELS.md#puzzlet).
+
+## Ruutujen ominaisuudet
+
+Tilesetin ominaisuudet ohjaavat pelimekaniikkaa: `solid`, `opaque`,
+`diggable` (kaivaminen), `breakable` (robotin lyönti rikkoo), `slow`
+(hidastaa) ja `slippery` (jää: liike liukuu).
+
+## Kenttäsimulaatiot
+
+Kentän `simulations`-lista käynnistää tiedostot `engine/simulations/<type>.lua`.
+Jokainen simulaatio on olio, jolla on `update(dt)` ja valinnaisesti `draw`:
+
+| Simulaatio | Mitä tekee |
+|---|---|
+| `living_maze` | soluautomaatti pyörii kartalla pelin aikana (seinät kasvavat ja sortuvat) |
+| `rhythm` | kello lyö tahtia, männät liikkuvat iskuilla ja murskaavat, tapahtuma `beat` |
+| `pheromones` | hajukentät muurahaisille; robotti voi jättää jäljen |
+| `spread` | ruutu leviää naapureihin (home) |
+
+## Valaistus
+
+Kentän `darkness = 0..1` tekee kentästä pimeän. Valonlähde on olento, jolla on
+`light = { radius, color, flicker }` (robotin lamppu, tulikärpäset,
+kristallit, teleportit). Toteutus on tiedostossa `engine/lighting.lua`:
+valokangas piirretään kertovalla sekoituksella.
+
+## Ääni
+
+`engine/audio.lua` syntetisoi äänet ohjelmallisesti: robotin summeri
+(pentatoninen asteikko 1–5), rytmin tikitys ja kristallien kellot. Jos
+äänilaitetta ei ole, äänet ovat hiljaa.
+
 ## Rajoitukset ja seuraavat askeleet
 
 - Yksi tileset kaikille kartoille.
-- Ei vielä tallennusta, valikkoa, dialogeja eikä ääntä. Liput ja tapahtumat
-  on suunniteltu näitä varten.
+- Ei vielä tallennusta eikä valikkoa. Liput on suunniteltu tallennettaviksi.
 - Adaptiivinen musiikki: kerrokset, joiden voimakkuus seuraa tapahtumia
   (esim. `minotaur_windup`).
 - Minotaurin ääniohjaus ja havaintoloki omana näkymänään.
