@@ -182,7 +182,7 @@ päällä. Teleporttihuoneessa ovat harjoitusversiot.
 - **Robotti elävänä soluna** elävässä labyrintissa, **hälytysferomoni**
   muurahaispesässä robotin askelista, **valo herättää lepakot** pimeässä
   kaivoksessa, **ovi rikkoo kylmän** geenipankissa.
-- **Hiljainen liikkuminen:** valot pois / hidas kävely vähentää häiriötä.
+- **Hiljainen saapuminen:** loppupään kentissä robotti ei enää häiritse (tarinallinen, ei mekaniikka).
 - **Ekosysteemimusiikin tallennus:** pelin soittama "biisi" tallennetaan
   MIDI-tiedostoksi, jonka voi avata FL Studiossa.
 

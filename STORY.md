@@ -348,9 +348,10 @@ motors humming. The robot is part of the problem, not just the fixer.
   end the robot itself is part of the new equilibrium.
 - Story link: if the cable breaking was a chain reaction, the robot waking up
   can be the next link in the same chain.
-- *Open:* can the robot ever arrive without disturbing anything once the player
-  has learned how (rewards skill), or is disturbance always inevitable and only
-  its amount varies (more honest)?
+- **Decided:** in the late-game levels the robot can arrive without disturbing
+  anything. This is a **story beat rather than a game mechanic**: the robot has
+  changed, not the player's skill score. Early levels always react to the
+  robot; late levels simply don't.
 
 ## Creatures
 
