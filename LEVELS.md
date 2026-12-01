@@ -171,6 +171,18 @@ päällä. Teleporttihuoneessa ovat harjoitusversiot.
   käyttää sanoja väärin ("QUERY: IS THIS YOUR BULLHEAD?").
 - **Apurobottiparvi** ja ehtoihin muisti (laskurit), jolloin säännöistä
   tulee pieni ohjelmointikieli.
+- **Toistuvat teemat** (ks. STORY.md "Recurring themes"): ratkaisu tuottaa
+  uusia ongelmia, pelottava olento onkin hyödyllinen, robotin saapuminen
+  järkyttää tasapainoa.
+- **Seuraukset-sivu havaintolokiin:** robotti kirjaa syy-seuraussuhteet sitä
+  mukaa kuin ne paljastuvat (myös viiveellä, kun palataan kenttään).
+- **Rosvojoukko:** vallankumouksen karkottamat kyläläiset ilmestyvät toiseen
+  kenttään rosvoina; vallankumouseläimet jäävät rauhoittamisen jälkeen
+  "sekopäisiksi" (oma käytöstila).
+- **Robotti elävänä soluna** elävässä labyrintissa, **hälytysferomoni**
+  muurahaispesässä robotin askelista, **valo herättää lepakot** pimeässä
+  kaivoksessa, **ovi rikkoo kylmän** geenipankissa.
+- **Hiljainen liikkuminen:** valot pois / hidas kävely vähentää häiriötä.
 - **Ekosysteemimusiikin tallennus:** pelin soittama "biisi" tallennetaan
   MIDI-tiedostoksi, jonka voi avata FL Studiossa.
 

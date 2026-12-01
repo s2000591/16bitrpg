@@ -271,6 +271,87 @@ with sounds; an ecosystem that listens).
   solves the problem), but kept in the background, never pushy. Puzzles are not
   always mandatory and must not be too frustrating.
 
+## Recurring themes
+
+Three ideas that repeat throughout the game. They share the same logic as the
+backstory: nobody is evil, but everything is connected (the shrews dug in the
+wrong place, the cable broke, everything fell).
+
+### 1. Every solution creates new problems
+
+Solving one problem often causes two new ones, e.g. the rats and shrews leave
+the labyrinth and start causing trouble elsewhere.
+
+- The consequence can show up **later**: the player returns to the village and
+  wonders where all these rats came from. The cause must be hinted somehow
+  (observation log, villagers' talk, tracks).
+- Examples:
+  - The minotaur is lured to the ore vein and stops digging the labyrinth. The
+    labyrinth was also the rats' and shrews' territory; without constant digging
+    they flow onto the village fields.
+  - The morning song is restored and the chickens calm down. The same song was
+    the bees' wake-up call, and now the hive swarms over the village every morning.
+  - The ore plant is started: slag and slag blobs appear, and eager builders
+    "repair" all rubble into walls, including the shrews' new tunnels.
+  - **Animal revolution aftermath:** if the animals' revolution drives the
+    villagers away, they become a gang of bandits causing trouble somewhere else
+    (after all, they mistreated the animals too). The animals that took part in
+    the revolution can be calmed down, but they stay a bit unhinged.
+- **Hydra risk:** if every solution always creates two new problems, problems
+  grow exponentially and the player gets frustrated. So the follow-up problems
+  should be smaller and more local, and **some of them solve each other**:
+  escaped rats feed the owls and snakes, swarming bees pollinate Eetu's trees.
+  The player learns to see how things connect instead of just putting out fires.
+- This fits the ending: order is not restored, a **new equilibrium** forms.
+- Persistence and the food web already let consequences spread between levels
+  while the robot is away. Idea: a "consequences" page in the observation log
+  where the robot records cause-and-effect links as they are revealed.
+
+### 2. Scary but harmless (or useful)
+
+Understanding dissolves fear. A frightening creature turns out to be harmless or
+even useful.
+
+- **Dune worm:** robot view already labels it "IRRIGATION BORER". It does not
+  attack the robot, it smells the robot's coolant and thinks it is water. Its
+  tunnels lead to groundwater; following it can reveal an oasis. It also keeps
+  the dunes moving: drive it away and sand starts burying the village fields.
+  The worm is not defeated; its program is understood and it is offered water
+  somewhere else.
+- **Garbage collector:** looks like a threat but only keeps the world tidy.
+- **Spiders:** their webs hold up the roofs of collapsing caves; remove them and
+  the roof falls.
+
+### 3. The robot's arrival disturbs a fragile balance
+
+The world has had years to settle into its own fragile balance without the
+robot. Nothing is "broken" until a strange machine walks in with lights on and
+motors humming. The robot is part of the problem, not just the fixer.
+
+- Examples using existing systems:
+  - **Living labyrinth:** the robot counts as a live cell; just stepping in
+    turns a stable oscillator into chaos.
+  - **Ant nest:** footsteps on the hill trigger alarm pheromones, and the
+    pheromone simulation spreads the panic through the whole nest.
+  - **Dark mine:** the robot's light wakes the bats and lures the fireflies away
+    from the route the builders have been following.
+  - **Chicken farm:** the chickens flee the strange machine into the fields and
+    the rooster crows at the wrong time, so the morning-song problem is partly
+    the robot's own doing.
+  - **Gene bank:** opening the door breaks the cold, and the frozen walls start
+    to melt.
+  - **Desert:** the dune worm smells the coolant; the worm was no problem
+    before the robot came.
+- **Arc:** at first the robot is a clumsy disturber; over the game it learns to
+  move quietly (lights off, slow walking, observe first and act later). The
+  observation timer gains real meaning: patience is a skill, not a delay. In the
+  end the robot itself is part of the new equilibrium.
+- Story link: if the cable breaking was a chain reaction, the robot waking up
+  can be the next link in the same chain.
+- *Open:* can the robot ever arrive without disturbing anything once the player
+  has learned how (rewards skill), or is disturbance always inevitable and only
+  its amount varies (more honest)?
+
 ## Creatures
 
 - **Robot ecosystem** (idea from Stanisław Lem's *The Invincible*): parts of the
