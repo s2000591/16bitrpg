@@ -39,6 +39,8 @@ behaviour and puzzles.
 
 ## Decisions so far
 
+- **Language**: code (names of variables, functions, files etc.) strictly in
+  English; comments in Finnish
 - **Movement**: free (not tile by tile)
 - **Combat**: real-time
 - **Maps**: generated parts and handmade Tiled maps together
