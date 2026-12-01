@@ -163,10 +163,15 @@ B.states = {
             e.say = { text = "*dig dig dig*", t = 3 }
         end,
         update = function(e, dt, level, brain)
-            -- tyytyväinen: kaivaa paikallaan eikä enää ryntäile
-            if brain.time > 3 then
+            -- tyytyväinen: kaivaa paikallaan eikä enää ryntäile, ja malmia irtoaa
+            if brain.time > 6 then
                 brain.time = 0
                 e.say = { text = "*dig*", t = 1 }
+                local nearbyOre = #level:nearby(e.pos.x, e.pos.y, 40, function(o) return o.prefab == "ore" end)
+                if nearbyOre < 4 then
+                    local cx, cy = steer.center(e)
+                    level:spawn("ore", cx + level.rng:random(-10, 10), cy + 12)
+                end
             end
         end,
     },

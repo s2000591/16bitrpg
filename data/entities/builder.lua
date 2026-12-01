@@ -3,6 +3,7 @@
 -- myös sinne, minne ei pitäisi.
 return {
     extends = "creature",
+    robotLabel = "MAINTENANCE DRONE (SCHEDULE LOST)",
     displayName = "Builder",
     logText = "LOG: Subject: builder. Function: wall repair. Schedule: lost.",
     behaviour = "builder",

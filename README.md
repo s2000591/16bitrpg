@@ -19,9 +19,12 @@ All libraries are included in `lib/`, so nothing else needs installing.
 
 The game starts in the **teleport hub**, which leads to every level.
 
-**Controls**: WASD / arrows to move, Space or J to attack (also breaks bushes
-and soft walls), E to interact, M to play the robot's buzzer (notes 1-5),
-Esc or P to pause, F11 fullscreen. A gamepad works too.
+**Controls**: WASD / arrows to move, Space or J to use the tool (attack,
+drill...), Q to switch tool, E to interact, M to play the robot's buzzer
+(notes 1-5), V for the robot's view, Tab for the observation log, T for time
+acceleration, G for the population graph, N to toggle the ecosystem music,
+Esc or P to pause, F11 fullscreen. A gamepad works too. The game saves
+automatically (F8 wipes the save).
 
 **Debug keys**: F1 colliders, F2 stats, F3 field of view on/off,
 F4 teleport hub, F5 new level (new seed), F6 restart the same level.

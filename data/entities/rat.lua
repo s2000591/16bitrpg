@@ -1,6 +1,7 @@
 -- Rotta: ei kenenkään ohjelma, alkuperäinen ongelma.
 return {
     extends = "creature",
+    robotLabel = "PEST (STOWAWAY)",
     displayName = "Rat",
     logText = "LOG: Subject: rodent. Program: none. Stowaway.",
     behaviour = "rat",

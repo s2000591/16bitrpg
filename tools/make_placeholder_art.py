@@ -117,6 +117,14 @@ TILE_DEFS = [
     ("well", {"solid": True, "opaque": False}), ("carpet", {}), ("pad", {}),
     ("glass", {"solid": True, "opaque": False}), ("snow", {}),
     ("frozen", {"solid": True, "opaque": False}), ("pipe", {"solid": True}),
+    ("dune", {}), ("dune_ridge", {}), ("salt", {}), ("cracked_earth", {}),
+    ("sandstone", {"solid": True, "diggable": True}),
+    ("conveyor_n", {"conveyor": "n"}), ("conveyor_e", {"conveyor": "e"}),
+    ("conveyor_s", {"conveyor": "s"}), ("conveyor_w", {"conveyor": "w"}),
+    ("hopper", {}), ("smelter", {"solid": True}), ("slag", {"hot": True}),
+    ("lava", {"solid": True, "opaque": False, "hot": True}),
+    ("code_wall", {"solid": True, "diggable": True}), ("code_floor", {}),
+    ("workbench", {"solid": True, "opaque": False}), ("grate", {}), ("ore_vein", {"solid": True, "diggable": True}),
 ]
 
 # Lisäominaisuuksia olemassa oleville ruuduille
@@ -132,7 +140,7 @@ def write_tsj(count, cols, rows):
     for i, (name, props) in enumerate(TILE_DEFS[:count]):
         p = [{"name": "name", "type": "string", "value": name}]
         for k, v in list(props.items()) + list(EXTRA_PROPS.get(name, {}).items()):
-            p.append({"name": k, "type": "bool", "value": v})
+            p.append({"name": k, "type": "bool" if isinstance(v, bool) else "string", "value": v})
         tiles.append({"id": i, "properties": p})
     tsj = {"columns": cols, "image": "tileset.png", "imageheight": rows * T, "imagewidth": cols * T,
            "margin": 0, "name": "tileset", "spacing": 0, "tilecount": count, "tiledversion": "1.10.2",
@@ -295,6 +303,69 @@ def more_tiles():
     t = Image.new("RGBA", (T, T), (60, 66, 72, 255))                             # pipe
     rect(t, 0, 4, T, 8, (120, 130, 140, 255)); rect(t, 0, 5, T, 2, (170, 180, 190, 255))
     rect(t, 6, 3, 4, 10, (90, 96, 104, 255))
+    out.append(t)
+    return out + desert_factory_tiles()
+
+
+def conveyor(direction):
+    t = Image.new("RGBA", (T, T), (50, 52, 58, 255))
+    rect(t, 1, 0, 14, T, (80, 82, 90, 255))
+    for i in range(0, T, 4):
+        rect(t, 2, i, 12, 1, (110, 112, 120, 255))
+    # nuoli
+    for k in range(4):
+        rect(t, 8 - k, 5 + k, 1 + 2 * k, 1, (230, 190, 60, 255))
+    if direction == "e":
+        t = t.rotate(-90)
+    elif direction == "s":
+        t = t.rotate(180)
+    elif direction == "w":
+        t = t.rotate(90)
+    return t
+
+
+def desert_factory_tiles():
+    out = []
+    t = noise_tile((214, 180, 120, 255), [(200, 166, 108, 255), (226, 194, 134, 255)], 40)   # dune
+    out.append(t)
+    t = noise_tile((214, 180, 120, 255), [(200, 166, 108, 255)], 20)                         # dune_ridge
+    for x in range(T):
+        put(t, x, 6 + (x // 4) % 2, (186, 150, 96, 255)); put(t, x, 12 - (x // 5) % 2, (186, 150, 96, 255))
+    out.append(t)
+    out.append(noise_tile((236, 232, 222, 255), [(220, 216, 206, 255), (248, 246, 240, 255)], 40))   # salt
+    t = Image.new("RGBA", (T, T), (176, 132, 90, 255))                                      # cracked_earth
+    for (x, y, dx, dy, n) in [(0, 5, 1, 0, 7), (6, 5, 1, 1, 6), (3, 0, 0, 1, 5), (10, 2, 1, 0, 6), (2, 12, 1, 0, 9)]:
+        for i in range(n):
+            put(t, x + dx * i, y + dy * i, (120, 86, 56, 255))
+    out.append(t)
+    out.append(bricks((196, 150, 96, 255), (160, 118, 72, 255), (226, 184, 126, 255), True))         # sandstone
+    for d in "nesw":
+        out.append(conveyor(d))
+    t = Image.new("RGBA", (T, T), (70, 72, 80, 255))                                        # hopper
+    rect(t, 1, 1, 14, 14, (40, 40, 46, 255)); rect(t, 4, 4, 8, 8, (20, 20, 24, 255))
+    rect(t, 1, 1, 14, 1, (230, 190, 60, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (80, 60, 56, 255))                                        # smelter
+    rect(t, 1, 3, 14, 12, (110, 80, 70, 255)); rect(t, 4, 7, 8, 5, (255, 140, 40, 255)); rect(t, 6, 8, 4, 3, (255, 220, 120, 255))
+    out.append(t)
+    out.append(noise_tile((70, 50, 44, 255), [(200, 80, 30, 255), (120, 60, 40, 255)], 30))   # slag
+    t = noise_tile((220, 80, 20, 255), [(255, 160, 40, 255), (180, 40, 10, 255)], 60)         # lava
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (24, 30, 36, 255))                                        # code_wall
+    rect(t, 0, 0, T, 1, (50, 70, 60, 255))
+    out.append(t)
+    out.append(noise_tile((14, 18, 22, 255), [(20, 26, 30, 255)], 20))                     # code_floor
+    t = Image.new("RGBA", (T, T), (60, 66, 72, 255))                                        # workbench
+    rect(t, 0, 4, T, 8, (140, 100, 60, 255)); rect(t, 0, 4, T, 2, (170, 124, 76, 255))
+    rect(t, 3, 1, 3, 3, (160, 160, 170, 255)); rect(t, 10, 2, 4, 2, (200, 120, 60, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (40, 42, 48, 255))                                        # grate
+    for i in range(0, T, 3):
+        rect(t, i, 0, 1, T, (90, 92, 100, 255))
+    out.append(t)
+    t = bricks((70, 64, 70, 255), (50, 46, 50, 255), (100, 92, 100, 255), True)              # ore_vein
+    for p in [(3, 6), (9, 9), (12, 5), (5, 12)]:
+        rect(t, p[0], p[1], 2, 2, (180, 140, 255, 255))
     out.append(t)
     return out
 

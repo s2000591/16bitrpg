@@ -6,7 +6,7 @@ return {
     end,
     nodes = {
         hello = {
-            text = "BAWK. You. Machine. The song is gone. The morning does not start. We have organised. We are free. We do not know what to do with it.",
+            text = "BAWK. You. Machine. The {morrowsong} is gone. The morning does not start. We have organised. We are free. We do not know what to do with it.",
             options = {
                 { text = "QUERY: WHICH SONG?", next = "song" },
                 { text = "ASSISTANCE: OFFERED.", next = "help", effect = function(c) c.quests.start("morning_song") end },

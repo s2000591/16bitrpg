@@ -3,6 +3,7 @@
 -- paikallaan, siitä tulee "viittaamaton objekti".
 return {
     extends = "creature",
+    robotLabel = "SANITATION SYSTEM (ACTIVE)",
     displayName = "Garbage collector",
     logText = "LOG: Subject: garbage collector. Collects unreferenced objects. Do not idle.",
     behaviour = "garbage_collector",

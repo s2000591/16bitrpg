@@ -23,7 +23,7 @@ function M.install()
     end
     local playState = require("states.play")
     -- lopuksi erikoisnäkymät
-    local extras = { "dialogue", "melody", "automaton" }
+    local extras = { "dialogue", "melody", "automaton", "robotview", "log", "program" }
     local mx, my, press = 0, 0, {}
     input.get = function(_, name) if name == "move" then return mx, my end return 0 end
     input.pressed = function(_, name) return press[name] == true end
@@ -55,6 +55,21 @@ function M.install()
                 Gamestate.push(require("states.melody"), nil)
                 local m = Gamestate.current()
                 m:addNote(3); m:addNote(2); m:addNote(1)
+            elseif name == "robotview" then
+                play:load("village", 7)
+                play.level.robotView = true
+            elseif name == "log" then
+                local flags = require("engine.flags")
+                for _, k in ipairs({ "rat", "minotaur", "cow", "chicken", "wizard", "shrew" }) do
+                    flags.set("seen." .. k); flags.set("observed." .. k, k == "rat" and 20 or (k == "cow" and 8 or 2))
+                end
+                play:load("hub", 7)
+                Gamestate.push(require("states.log"))
+            elseif name == "program" then
+                play:load("program_lab", 7)
+                local term
+                for _, e in ipairs(play.level:all()) do if e.prefab == "program_terminal" then term = e end end
+                Gamestate.push(require("states.program"), term)
             elseif name == "automaton" then
                 play:load("puzzle_lab", 7)
                 Gamestate.push(require("states.automaton"), "glider", nil)

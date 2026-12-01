@@ -366,6 +366,50 @@ valokangas piirretään kertovalla sekoituksella.
 (pentatoninen asteikko 1–5), rytmin tikitys ja kristallien kellot. Jos
 äänilaitetta ei ole, äänet ovat hiljaa.
 
+## Työkalut, ravintoverkko ja tehdas
+
+- **Työkalut/aseet** (`engine/weapons.lua`): määrittelyt taulukossa, omistus
+  lippuina (`weapon.drill`), Q vaihtaa. Uusi ase on yksi taulu `fire`-funktiolla.
+- **Tainnutus**: `e.stunned = sekunnit` pysäyttää käytöksen (äänipulssi).
+- **Ravintoverkko** (`engine/systems/lifecycle.lua`): `breeds` ja `hunger`.
+  Tappaminen nollaa nälän, jos saalis on `eats`-listassa. Populaatiot
+  kirjataan `level.population`-tauluun.
+- **Pudotukset**: `drops = { "ore" }` syntyy kuollessa. Malmisuoni
+  (`ore_vein`) pudottaa malmia, kun se kaivetaan.
+- **Liukuhihnat ja kuumuus**: ruutujen ominaisuudet `conveyor = "n|e|s|w"`
+  ja `hot`. `fireproof` suojaa kuumalta.
+- **Sulatto** (`engine/simulations/smelter.lua`): suppilo → harkko ulostuloon.
+
+## Robotin näkökulma
+
+- **Robotin näkymä** (`render.robotView`): prefabin `robotLabel` tai
+  factionin oletus. `hidden`-olennot näkyvät vain siinä.
+- **Havaintoloki** (`states/log.lua`): katseluaika kertyy lippuihin
+  `observed.<prefab>`.
+- **Kieli** (`engine/language.lua`): `{sana}` dialogeissa, ja opitut sanat
+  ovat lippuja `word.<sana>`.
+
+## Pysyvä maailma ja tallennus
+
+`engine/world.lua`: tilannekuva kentästä (ruudut ja olennot) kentästä
+lähtiessä, palautus ja poissaoloajan nopea simulointi palatessa sekä
+`save.json` (liput ja tilannekuvat). Kentän `persistent = false` ohittaa
+muistin. T = aikakiihdytin, F8 = pyyhi.
+
+## Ekosysteemin musiikki
+
+`engine/music.lua`: kuudestoistaosasekvensseri. Tapahtumat (`EVENT_SOUNDS`)
+soivat kvantisoituina, näkyvät olennot (`VOICES`) soittavat omia ääniään,
+ja pohjana on pad ja basso sointukierrolla. Kentässä `music = { bpm,
+scale, root, voices, events }` tai `music = false`. Omat samplet
+`data/music/samples/<instrumentti>.wav`.
+
+## Apurobottien ohjelmointi
+
+`behaviours/programmable.lua`: `CONDITIONS` ja `ACTIONS` ovat tauluja,
+joten uuden ehdon tai toiminnon saa lisäämällä funktion. Ohjelmointipääte
+on `states/program.lua`.
+
 ## Rajoitukset ja seuraavat askeleet
 
 - Yksi tileset kaikille kartoille.

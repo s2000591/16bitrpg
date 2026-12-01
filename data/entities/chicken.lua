@@ -2,6 +2,7 @@
 -- ruoantuotanto. Menetti rytminsä ja karkasi. Parveilee.
 return {
     extends = "creature",
+    robotLabel = "FOOD PRODUCTION UNIT (OFFLINE)",
     displayName = "Chicken",
     logText = "LOG: Subject: chicken (engineered). Status: loose. Mood: organised.",
     behaviour = "chicken",

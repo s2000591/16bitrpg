@@ -16,6 +16,7 @@ return {
         { prefab = "wizard", count = 1, minDistance = 12 },
         { prefab = "rat", count = 12, minDistance = 8 },
         { prefab = "part", count = 1, minDistance = 25, on = { "ruin_floor" } },
+        { prefab = "weapon_nailgun", count = 1, minDistance = 20, on = { "ruin_floor" } },
         { prefab = "speaker", count = 3, minDistance = 10, on = { "ruin_floor" } },
     },
 }

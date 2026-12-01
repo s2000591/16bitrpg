@@ -2,6 +2,7 @@
 -- sen ohjelmaan. Minotauri vain tainnuttaa itsensä seinään, lehmä ei kestä.
 return {
     extends = "creature",
+    robotLabel = "LIVESTOCK UNIT (CONTAINS FOREIGN CODE)",
     displayName = "Cow",
     logText = "LOG: Subject: cow. Contains fragments of minotaur program. Caution.",
     behaviour = "cow",

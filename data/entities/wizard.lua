@@ -3,6 +3,7 @@
 -- suorassa linjassa (kuten dungeonissa).
 return {
     extends = "creature",
+    robotLabel = "PEST CONTROL UNIT 3 (PERSONALITY: CORRUPT)",
     displayName = "Wizard",
     logText = "LOG: Subject: pest control unit. Personality module: 'WIZARD'. Not compliant.",
     behaviour = "wizard",

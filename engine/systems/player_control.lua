@@ -3,6 +3,7 @@
 local tiny = require("lib.tiny")
 local input = require("engine.input")
 local steer = require("engine.steer")
+local weapons = require("engine.weapons")
 
 return function(level)
     local system = tiny.processingSystem()
@@ -17,16 +18,18 @@ return function(level)
         if len > 1 then mx, my = mx / len, my / len end
         e.vel.x, e.vel.y = mx * e.speed, my * e.speed
 
-        if input:pressed("attack") and e.attack and e.attackCooldown <= 0 then
-            e.attackCooldown = e.attack.cooldown or 0.3
-            local fx, fy = steer.facingVector(e.facing)
-            local cx, cy = steer.center(e)
-            local reach = e.attack.reach or 12
-            level:spawn(e.attack.hitbox or "slash", cx + fx * reach, cy + fy * reach, {
-                owner = e,
-                damage = { faction = e.faction },
-                facing = e.facing,
-            })
+        if input:pressed("attack") and e.attack then
+            weapons.fire(e, level)
+        end
+        if input:pressed("weapon") then
+            local w = weapons.cycle(e)
+            level:message("TOOL: " .. w.name, 1.5)
+        end
+        if input:pressed("robotview") then
+            level.robotView = not level.robotView
+        end
+        if input:pressed("log") then
+            level.events.emit("push_state", "states.log", nil)
         end
 
         if input:pressed("interact") then

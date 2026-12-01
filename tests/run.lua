@@ -254,6 +254,103 @@ test("dialogues load and every option points to an existing node", function()
     end
 end)
 
+test("ore plant: ore on the hopper becomes an ingot when powered", function()
+    events.clear(); flags.clear()
+    local level = Level.load("ore_plant", 1)
+    local map = level.map
+    local hx, hy
+    for ty = 0, map.height - 1 do for tx = 0, map.width - 1 do
+        if map:is(tx, ty, "hopper") then hx, hy = tx, ty end
+    end end
+    local x, y = map:tileCenter(hx, hy)
+    level:spawn("ore", x, y)
+    for _ = 1, 60 * 4 do level:update(1 / 60) end
+    eq(flags.get("plant.ingots_made", 0), 0, "no power, no ingots")
+    flags.set("plant.active")
+    for _ = 1, 60 * 4 do level:update(1 / 60) end
+    eq(flags.get("plant.ingots_made", 0), 1, "ingot made")
+end)
+
+test("conveyor carries items", function()
+    events.clear(); flags.clear()
+    local level = Level.load("ore_plant", 1)
+    local map = level.map
+    local cx, cy
+    for tx = 0, map.width - 1 do
+        if map:is(tx, 12, "conveyor_e") and not cx then cx, cy = tx, 12 end
+    end
+    local x, y = map:tileCenter(cx, cy)
+    local ore = level:spawn("ore", x, y)
+    for _ = 1, 30 do level:update(1 / 60) end
+    assert(ore.pos.x > x, "ore moved east")
+end)
+
+test("language: words are learned by hearing them", function()
+    flags.clear()
+    local language = require("engine.language")
+    local t1 = language.render("The {bullhead} is out.", true)
+    assert(not t1:find("bullhead"), "unknown word scrambled")
+    language.render("{bullhead}", true); local t3 = language.render("{bullhead}!", true)
+    assert(t3:find("bullhead"), "learned after three times: " .. t3)
+end)
+
+test("world: snapshot and restore keep tiles and creatures", function()
+    events.clear(); flags.clear()
+    local world = require("engine.world")
+    world.snapshots = {}
+    local level = Level.load("forest", 4)
+    level.map:set(5, 5, "crystal")
+    local rats = count(level, "rat")
+    world.snapshot(level)
+    events.clear()
+    local again = Level.load("forest", 4)
+    world.restore(again)
+    assert(again.map:is(5, 5, "crystal"), "tile restored")
+    eq(count(again, "rat"), rats, "rats restored")
+    local json = require("lib.json")
+    assert(pcall(json.encode, { snapshots = world.snapshots }), "snapshot is JSON-safe")
+    world.snapshots = {}
+end)
+
+test("drill digs an ore vein and ore drops", function()
+    events.clear(); flags.clear()
+    local level = Level.load("program_lab", 2)
+    local p = level.player
+    local tx, ty = level.map:toTile(steer.center(p))
+    level.map:set(tx + 1, ty, "ore_vein")
+    p.facing = "right"
+    flags.set("weapon.drill")
+    local weapons = require("engine.weapons")
+    p.weaponIndex = 2
+    eq(weapons.current(p).id, "drill")
+    weapons.fire(p, level)
+    level:update(1 / 60)
+    assert(not level.map:isSolid(tx + 1, ty), "dug")
+    local ores = 0
+    for _, e in ipairs(level:all()) do if e.prefab == "ore" and level.map:toTile(e.pos.x, e.pos.y) == tx + 1 then ores = ores + 1 end end
+    assert(ores >= 1, "ore dropped")
+end)
+
+test("helper bots run their program", function()
+    events.clear(); flags.clear()
+    local level = Level.load("program_lab", 3)
+    local bot
+    for _, e in ipairs(level:all()) do if e.prefab == "helperbot" then bot = e break end end
+    bot.program = { { when = "see_ore", act = "collect" } }
+    level:spawn("ore", bot.pos.x + 24, bot.pos.y + 4)
+    for _ = 1, 60 * 6 do level:update(1 / 60) end
+    assert((bot.cargo or 0) >= 1, "bot collected ore")
+end)
+
+test("food web: rats breed", function()
+    events.clear(); flags.clear()
+    local level = Level.load("food_web", 5)
+    local before = count(level, "rat")
+    for _ = 1, 60 * 20 do level:update(1 / 60) end
+    assert(level.population and level.population.t >= 19, "population recorded")
+    assert(count(level, "rat") ~= before or count(level, "snake") > 0, "something happened")
+end)
+
 test("flags and events", function()
     events.clear(); flags.clear()
     local changed

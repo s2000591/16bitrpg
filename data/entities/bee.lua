@@ -1,6 +1,7 @@
 -- Mehiläinen: pölytysohjelma. Puolustaa kennoa.
 return {
     extends = "creature",
+    robotLabel = "POLLINATION UNIT",
     displayName = "Bee",
     logText = "LOG: Subject: bee. Program: pollination. Pollen: none found.",
     behaviour = "bee",

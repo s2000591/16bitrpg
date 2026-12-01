@@ -13,6 +13,8 @@ return {
         { prefab = "resonator", count = 1, minDistance = 18, props = { interact = { note = 4 } } },
         { prefab = "resonator", count = 1, minDistance = 22, props = { interact = { note = 5 } } },
         { prefab = "spider", count = 3, minDistance = 12 },
+        { prefab = "bat", count = 4, minDistance = 8 },
+        { prefab = "weapon_sonic", count = 1, minDistance = 25 },
         { prefab = "terminal", count = 1, minDistance = 10, props = { interact = { puzzle = "replicator", channel = "crystal_terminal" } } },
     },
     onLoad = function(level)

@@ -18,6 +18,13 @@ return function(level, opts)
     local rule = { born = born, survive = survive }
     local sim = { timer = 0, generation = 0 }
 
+    -- Sääntö voi vaihtua pelin aikana (säännönvalitsin)
+    function sim:setRule(r)
+        born, survive = Grid.parseRule(r)
+        rule = { born = born, survive = survive }
+    end
+    if level.flags.get("living_maze.rule") then sim:setRule(level.flags.get("living_maze.rule")) end
+
     local function occupied(tx, ty)
         local ts = map.tileSize
         local items = level.bump:queryRect(tx * ts, ty * ts, ts, ts, function(o)

@@ -4,6 +4,7 @@
 return {
     name = "Labyrinth (test)",
     title = "MINOTAUR LABYRINTH",
+    music = { bpm = 96, scale = "phrygian", root = 110 },
 
     map = {
         generator = "maze",       -- maze | cave | rooms | none (ks. engine/mapgen.lua)

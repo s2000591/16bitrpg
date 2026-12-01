@@ -15,6 +15,7 @@ for k, v in pairs(preset) do if k ~= "name" then def[k] = v end end
 
 return {
     name = "Generator zoo",
+    persistent = false,
     title = "GENERATOR ZOO: " .. pick .. " / " .. (preset.name or "default") .. "  (F5 = next)",
     map = def,
     spawns = { { prefab = "rat", count = 6 }, { prefab = "firefly", count = 4 } },

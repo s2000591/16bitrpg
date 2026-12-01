@@ -3,6 +3,7 @@
 return {
     name = "Chicken farm",
     title = "THE CHICKEN REVOLUTION",
+    music = { bpm = 140, scale = "harmonic", root = 110 },   -- goa
     map = { generator = "village", houses = 2, fields = 4, chickens = 20, cows = 2, width = 60, height = 42,
             residents = { { name = "Farmer Pekka", dialogue = "villager", sprite = 5 } } },
     spawns = {

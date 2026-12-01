@@ -2,6 +2,7 @@
 -- Ampuu verkkoa, joka hidastaa.
 return {
     extends = "creature",
+    robotLabel = "SILK PRODUCTION UNIT",
     displayName = "Spider",
     logText = "LOG: Subject: spider. Program: silk production. Output: excessive.",
     behaviour = "spider",

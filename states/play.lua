@@ -13,6 +13,8 @@ local steer = require("engine.steer")
 local quests = require("engine.quests")
 local flags = require("engine.flags")
 local rules = require("game.rules")
+local world = require("engine.world")
+local music = require("engine.music")
 
 local play = {}
 
@@ -21,10 +23,24 @@ function play:enter(previous, levelName, seed)
 end
 
 function play:load(levelName, seed)
+    -- vanhan kentän tila talteen (pysyvä maailma) ja tallennus
+    if self.level and not self.noSnapshot then
+        world.snapshot(self.level)
+        world.save()
+    end
+    if self.level and self.level.track then pcall(function() self.level.track:stop() end) end
     events.clear()
     self.timer = Timer.new()
     hud.register()
-    self.level = Level.load(levelName, seed)
+    local snap = world.snapshots[levelName]
+    self.level = Level.load(levelName, snap and snap.seed or seed)
+    local away = world.restore(self.level)
+    if away > 3 then
+        world.catchUp(self.level, away)
+        self.level:message(string.format("TIME ELAPSED SINCE LAST VISIT: %d S. SIMULATED.", away), 4)
+    end
+    self.warp = 1
+    self.music = music.new(self.level)
     flags.set("visited." .. levelName)
     rules.register(self.level)
     self.camera = Camera.new()
@@ -49,8 +65,19 @@ function play:update(dt)
     if input:pressed("pause") then
         return Gamestate.push(require("states.pause"))
     end
+    if input:pressed("timewarp") then
+        self.warp = self.warp == 1 and 8 or 1
+        self.level:message(self.warp > 1 and "TIME ACCELERATION x8" or "TIME NORMAL", 1.5)
+    end
+    if input:pressed("graph") then self.level.showGraph = not self.level.showGraph end
+    if input:pressed("music") then
+        music.enabled = not music.enabled
+        self.level:message(music.enabled and "ECOSYSTEM MUSIC ON" or "ECOSYSTEM MUSIC OFF", 1.5)
+    end
+    if self.music then self.music:update(dt) end
     self.timer:update(dt)
-    self.level:update(dt)
+    for _ = 1, self.warp do self.level:update(dt) end
+    world.clock = world.clock + dt * self.warp
     hud.update(dt)
     self.questTimer = self.questTimer + dt
     if self.questTimer > 0.3 then
@@ -103,9 +130,19 @@ function play:keypressed(key)
     elseif key == "f4" then
         self:load("hub") -- suoraan teleporttihuoneeseen
     elseif key == "f5" then
+        world.snapshots[self.level.name] = nil -- uusi kenttä, vanha tila unohtuu
+        self.noSnapshot = true
         self:load(self.level.name, nil) -- uusi siemen
+        self.noSnapshot = false
     elseif key == "f6" then
         self:load(self.level.name, self.level.seed) -- sama siemen
+    elseif key == "f8" then
+        -- poistaa tallennuksen ja kenttien muistin
+        world.wipe()
+        self.noSnapshot = true
+        self:load("hub")
+        self.noSnapshot = false
+        self.level:message("SAVE WIPED.", 2)
     end
 end
 

@@ -8,14 +8,14 @@ return {
     end,
     nodes = {
         hello = {
-            text = "Rats in the grain again. They came on the supply ships, my mother said. Nobody's ships, nobody's rats.",
+            text = "Rats in the grain again. They came on the {skybarges}, my mother said. Nobody's ships, nobody's rats.",
             options = {
                 { text = "PEST CONTROL: AVAILABLE.", next = "deal", effect = function(c) c.quests.start("ratcatcher") end },
                 { text = "QUERY: SUPPLY SHIPS?", next = "ships" },
                 { text = "WORK UNFINISHED." },
             },
         },
-        ships = { text = "Big metal things that used to come from the sky. They stopped before I was born. The temples are made of them, you know. Or so the priest says.", next = "hello" },
+        ships = { text = "{skybarges}. Big metal things that used to come from the sky. They stopped before I was born. The {temples} are made of them, you know. Or so the priest says.", next = "hello" },
         deal = { text = "Five rats, and I'll give you an egg. Don't ask what you'd do with an egg." },
         waiting = { text = "Still rats in the grain. Five, I said." },
         done = {

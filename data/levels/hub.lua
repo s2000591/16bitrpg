@@ -5,4 +5,5 @@ return {
     title = "TRANSIT HUB",
     map = { tiled = "data/maps/hub.tmj" },
     returnPad = false,
+    persistent = false,   -- teleporttihuone ei muista tilaansa
 }

@@ -61,6 +61,31 @@ function H.resonate(e, player, level)
     events.emit("crystal_rang", e, e.interact.note)
 end
 
+function H.dialogue(e, player, level)
+    -- laitteet, joilla on dialogi (työpenkki, säännönvalitsin)
+    pushState("states.dialogue", e.interact.dialogue, e)
+end
+
+function H.program(e, player, level)
+    pushState("states.program", e)
+end
+
+-- Malmikouru: robotin keräämä malmi pudotetaan liukuhihnalle
+function H.deposit(e, player, level)
+    local n = flags.get("item.ore", 0)
+    if n <= 0 then
+        level:message("CHUTE: NO ORE IN CARGO.", 2)
+        return
+    end
+    quests.take("ore", n)
+    local x, y = e.pos.x + e.size.w / 2, e.pos.y + e.size.h + 10
+    for i = 1, n do
+        level:spawn("ore", x + ((i - 1) % 3 - 1) * 4, y + math.floor((i - 1) / 3) * 4)
+    end
+    level:message("CHUTE: " .. n .. " ORE DEPOSITED.", 2)
+    audio.tone(120, 0.3, "noise", 0.4)
+end
+
 function H.custom(e, player, level)
     behaviours.hook(e, "onInteract", level, player)
 end
@@ -74,9 +99,10 @@ end
 -- Poiminta koskettamalla
 function interactions.pickup(e, player, level)
     local p = e.pickup
-    quests.give(p.item, p.amount or 1)
+    local amount = p.amount or 1
+    if amount > 0 then quests.give(p.item, amount) end
     audio.tone(990, 0.08, "square", 0.4)
-    level:message("+" .. (p.amount or 1) .. " " .. (p.name or p.item), 2)
+    level:message(amount > 0 and ("+" .. amount .. " " .. (p.name or p.item)) or (p.name or p.item), 2)
     if p.flag then flags.set(p.flag) end
     events.emit("picked_up", e, p.item)
     level:remove(e)

@@ -1,6 +1,7 @@
 -- Teleportti: E vie toiseen kenttään (interact.level).
 return {
     extends = "prop",
+    robotLabel = "TRANSIT PAD (NOMINAL)",
     displayName = "Teleporter",
     size = { w = 14, h = 14 },
     z = -1,

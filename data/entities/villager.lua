@@ -1,6 +1,7 @@
 -- Kyläläinen. Nimi, dialogi ja ulkonäkö annetaan kentässä tai Tiledissä:
 -- { displayName = "Old Aino", interact = { dialogue = "aino" }, sprite = { image = ... } }
 return {
+    robotLabel = "SERVICE CLIENT",
     displayName = "Villager",
     behaviour = "villager",
     collider = { blocks = true },

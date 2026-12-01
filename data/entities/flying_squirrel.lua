@@ -2,6 +2,7 @@
 -- unohtaa suurimman osan, joten niistä kasvaa puita.
 return {
     extends = "creature",
+    robotLabel = "REFORESTATION UNIT",
     displayName = "Flying squirrel",
     logText = "LOG: Subject: flying squirrel. Program: reforestation. Memory: poor.",
     behaviour = "flying_squirrel",

@@ -65,6 +65,8 @@ HUB_DESTINATIONS = [
     ("ant_nest", "Ant nest"), ("hive", "Hive"), ("cheese_cave", "Cheese cave"),
     ("gene_bank", "Gene bank (ice)"), ("dark_mine", "Old mine (dark)"), ("derelict_station", "Derelict station (WFC)"),
     ("puzzle_lab", "Puzzle lab"), ("generator_zoo", "Generator zoo"),
+    ("desert", "Desert edge"), ("ore_plant", "Ore processing plant"), ("code_archaeology", "Code archaeology"),
+    ("food_web", "Food web meadow"), ("program_lab", "Programming lab"), ("audio_canyon", "Audio canyon (map = song)"),
 ]
 
 
@@ -83,11 +85,11 @@ def hub():
         rows.append(r)
     objects = []
     # kaksi riviä teleportteja ylä- ja alaosaan
-    top = HUB_DESTINATIONS[:9]
-    bottom = HUB_DESTINATIONS[9:]
+    top = HUB_DESTINATIONS[:12]
+    bottom = HUB_DESTINATIONS[12:]
     for row, (y, dests) in enumerate([(4, top), (20, bottom)]):
         for i, (level, title) in enumerate(dests):
-            x = 3 + i * 4 + (1 if i >= 4 else 0) * 0
+            x = 3 + i * 3
             x = min(W - 3, x)
             rows[y] = rows[y][:x] + "o" + rows[y][x + 1:]
             objects.append({"type": "teleporter", "at": (x, y),

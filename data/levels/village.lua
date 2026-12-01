@@ -2,6 +2,7 @@
 return {
     name = "Village",
     title = "THE VILLAGE",
+    music = { bpm = 100, scale = "lydian", root = 131 },
     map = {
         generator = "village",
         residents = {

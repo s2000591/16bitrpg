@@ -1,5 +1,6 @@
 -- Työnnettävä laatikko: painaa painelaattoja.
 return {
+    robotLabel = "CARGO",
     displayName = "Crate",
     collider = { blocks = true },
     pushable = true,

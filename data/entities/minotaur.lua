@@ -1,6 +1,7 @@
 -- Minotauri: elävä tunnelinporauseläin. Labyrintti on sen sivutuote.
 return {
     extends = "creature",
+    robotLabel = "MINING UNIT B-7 (SERVICE OVERDUE 287 Y)",
     displayName = "Minotaur",
     logText = "LOG: Subject: unknown. Large. Horned. Classification pending.",
     behaviour = "minotaur",

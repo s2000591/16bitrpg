@@ -8,6 +8,12 @@ return function(level)
 
     function system:process(e, dt)
         if e.dead or e.removed then return end
+        if (e.stunned or 0) > 0 then
+            -- äänipulssi tai muu tainnutus: olento seisoo paikallaan
+            e.stunned = e.stunned - dt
+            if e.vel then e.vel.x, e.vel.y = 0, 0 end
+            return
+        end
         behaviours.update(e, dt, level)
     end
 

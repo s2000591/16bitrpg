@@ -18,6 +18,7 @@ local function alphaOf(e)
 end
 
 function render.entity(e)
+    if e.hidden then return end -- (robotin näkymä näyttää piilossa olevat merkintänä)
     local a = alphaOf(e)
     local flash = (e.hurtFlash or 0) > 0
     local x, y = math.floor(e.pos.x + 0.5), math.floor(e.pos.y + 0.5)
@@ -75,6 +76,36 @@ function render.speech(e, font)
     love.graphics.polygon("fill", cx - 3, by + h + 4, cx + 3, by + h + 4, cx, by + h + 8)
     love.graphics.setColor(e.say.color or { 0.9, 1, 0.9, 1 })
     love.graphics.printf(text, bx + 3, by + 2, w, "center")
+    love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- Robotin näkymä (V): maailma robotin vanhentuneiden luokitusten läpi.
+-- Olennon luokitus on prefabin robotLabel, muuten päätellään factionista.
+local DEFAULT_LABELS = {
+    prey = "PEST", wild = "UNREGISTERED BIO-ASSET", beast = "MINING UNIT (OVERDUE SERVICE)",
+    villager = "SERVICE CLIENT", chicken = "LIVESTOCK UNIT (FAULTY)", cow = "LIVESTOCK UNIT",
+    builder = "MAINTENANCE DRONE", hologram = "GUIDE SYSTEM (ONLINE)", object = "ASSET",
+}
+function render.robotView(level, list, x, y, w, h, font)
+    love.graphics.setColor(0.1, 0.9, 0.4, 0.12)
+    love.graphics.rectangle("fill", x, y, w, h)
+    love.graphics.setColor(0, 0, 0, 0.18)
+    for sy = y - y % 3, y + h, 3 do love.graphics.rectangle("fill", x, sy, w, 1) end
+    for _, e in ipairs(list) do
+        if not e.player and e.faction ~= "object" or e.robotLabel then
+            local label = e.robotLabel or DEFAULT_LABELS[e.faction or ""] or "UNCLASSIFIED"
+            if e.hidden then label = "SUBSURFACE CONTACT: " .. label end
+            if e.villagerId then label = label .. " " .. e.villagerId end
+            local lx = math.floor(e.pos.x + e.size.w / 2 - font:getWidth(label) / 2)
+            local ly = math.floor(e.pos.y + e.size.h + 2)
+            love.graphics.setColor(0, 0, 0, 0.6)
+            love.graphics.rectangle("fill", lx - 1, ly, font:getWidth(label) + 2, 9)
+            love.graphics.setColor(0.4, 1, 0.6, 1)
+            love.graphics.print(label, lx, ly)
+            love.graphics.setColor(0.4, 1, 0.6, 0.6)
+            love.graphics.rectangle("line", math.floor(e.pos.x) - 1.5, math.floor(e.pos.y) - 1.5, e.size.w + 3, e.size.h + 3)
+        end
+    end
     love.graphics.setColor(1, 1, 1, 1)
 end
 

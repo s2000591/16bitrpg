@@ -37,6 +37,17 @@ return function(level)
                 mult = mult * 0.4
             end
             vx, vy = vx * mult, vy * mult
+            -- liukuhihna kuljettaa (kaikkea, myös esineitä)
+            local conv = level.map:hasProp(cx, cy, "conveyor") and level.map.tileset:prop(level.map:get(cx, cy), "conveyor")
+            if conv then
+                local push = 34
+                if conv == "n" then vy = vy - push elseif conv == "s" then vy = vy + push
+                elseif conv == "e" then vx = vx + push else vx = vx - push end
+            end
+            -- kuuma ruutu polttaa
+            if e.health and level.map:hasProp(cx, cy, "hot") and not e.fireproof then
+                level:hurt(e, 1, nil, 0)
+            end
             if level.map:hasProp(cx, cy, "slippery") then
                 e.slide = e.slide or { x = 0, y = 0 }
                 local k = math.min(1, dt * 1.5)

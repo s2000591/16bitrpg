@@ -1,6 +1,7 @@
 -- Päästäinen: tuotiin syömään rottia, alkoi kaivaa.
 return {
     extends = "creature",
+    robotLabel = "PEST CONTROL (DEFECTIVE)",
     displayName = "Shrew",
     logText = "LOG: Subject: shrew. Behaviour: digging. Purpose: unclear.",
     behaviour = "shrew",

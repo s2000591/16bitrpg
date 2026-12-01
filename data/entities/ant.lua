@@ -2,6 +2,7 @@
 -- Hakee ruokaa ja tuo sen pesään.
 return {
     extends = "creature",
+    robotLabel = "COMPUTE NODE",
     displayName = "Ant",
     logText = "LOG: Subject: ant. Part of system computer. Processing: food.",
     behaviour = "ant",

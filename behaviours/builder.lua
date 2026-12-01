@@ -25,7 +25,7 @@ B.states = {
     wander = {
         enter = function(e, level, brain) brain.look = 0 end,
         update = function(e, dt, level, brain)
-            brain.look = brain.look - dt
+            brain.look = (brain.look or 0) - dt
             if brain.look <= 0 then
                 brain.look = 1
                 local t = findRubble(e, level)

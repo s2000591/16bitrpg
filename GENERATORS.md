@@ -97,12 +97,15 @@ Jatkoideoita:
 ## Sisällys
 
 - [ant_nest](#ant_nest): Muurahaispesä poikkileikkauksena: kuilut, litteät kammiot, kuningattaren kammio
+- [audiomap](#audiomap): Musiikista kartta: äänitiedoston voimakkuus, basso, iskut ja diskantti kanjoniksi
 - [burrows](#burrows): Satunnaiskävelijät kaivavat tunneleita (päästäiset, juoppo kävelijä)
 - [cave](#cave): Orgaaniset luolat soluautomaatilla (Life-tyyppinen sääntö)
 - [circular](#circular): Pyöreä labyrintti renkaineen ja keskussaleineen
+- [codebase](#codebase): Koodiarkeologia: pelin oma lähdekoodi kerroksina, kommentit hologrammeina
 - [composite](#composite): Yhdistelmä: useampi generaattori samaan karttaan omiin alueisiinsa
 - [crystal](#crystal): Kristalliluola: luolan seinistä kasvaa haarautuvia kristalleja (DLA)
 - [custom](#custom): Kenttäkohtainen build-funktio kentän määrittelyssä
+- [desert](#desert): Aavikko: dyynit, hiekkakivimesat malmisuonineen, joenuoma, suola, keidas, labyrintin suu
 - [dungeon](#dungeon): Huoneet + labyrintti + ovet (Rooms and Mazes), umpikujat karsittu
 - [forest](#forest): Metsä: puut kohinan ja Poisson-levityksen mukaan, aukiot, joki ja polut
 - [honeycomb](#honeycomb): Mehiläiskenno: kuusikulmiokennot, labyrintti kennojen läpi, hunajakennot
@@ -160,6 +163,43 @@ ruokavarastot. Tarinassa muurahaispesä on järjestelmän tietokone.
 
 *sprawling*: `chamberHeight = 2.2, chamberSpacing = 12, chamberWidth = 6`  
 ![ant_nest/sprawling](docs/generators/ant_nest__sprawling.png)
+
+
+## audiomap
+
+```
+Musiikista kartta: äänitiedosto analysoidaan, ja kanjoni seuraa biisiä
+vasemmalta oikealle (x-akseli = aika).
+
+  * kokonaisvoimakkuus (RMS)   -> kanjonin leveys: hiljainen kohta on kapea
+                                  sola, drop leveä halli
+  * basso (alipäästö)          -> kanjonin korkeusasema ja joki pohjalla
+  * iskut (voimakkuuden nousu) -> pilarit ja kivet kanjonissa
+  * diskantti (ylipäästö)      -> kristalleja seinämiin
+  * breakdown (ei bassoa)      -> avoin aukio, sammalta
+
+Kokeile omalla biisillä: file = "data/music/oma.ogg". Demo on
+tools/make_demo_track.py:n tekemä goa-pätkä.
+```
+
+| Säätö | Oletus | Selitys |
+|---|---|---|
+| `file` | `"data/music/demo_goa.wav"` | äänitiedosto (wav/ogg/mp3) |
+| `widthScale` | `1` | kanjonin leveyden kerroin |
+| `pillars` | `0.6` | iskujen herkkyys pilareille (0 = ei pilareita) |
+| `river` | `true` | basso tekee joen pohjalle |
+| `wall` | `"rock"` | kanjonin seinät |
+| `floor` | `"floor"` | kanjonin pohja |
+| `width` | `160` | leveys (aikaa vasemmalta oikealle) |
+| `height` | `48` | korkeus |
+
+**Esimerkit** (`love . --preview audiomap`):
+
+*demo_goa*  
+![audiomap/demo_goa](docs/generators/audiomap__demo_goa.png)
+
+*lava_canyon*: `floor = "cracked_earth", pillars = 1, wall = "sandstone"`  
+![audiomap/lava_canyon](docs/generators/audiomap__lava_canyon.png)
 
 
 ## burrows
@@ -288,6 +328,39 @@ tasan yksi reitti, ellei braid-asetus lisää silmukoita.
 ![circular/wide_open](docs/generators/circular__wide_open.png)
 
 
+## codebase
+
+```
+Koodiarkeologia: kenttä kaivetaan pelin omasta lähdekoodista.
+
+Tarinan ohjelmoija-arkeologit kaivavat 800 vuoden kerrostunutta koodia.
+Tässä kentässä kerrokset ovat tämän pelin tiedostoja: ylimpänä uusin
+(pelin säännöt, kentät), syvemmällä moottori ja pohjalla kirjastot, joita
+kukaan ei enää ymmärrä. Jokainen merkki on seinää, välilyönnit ja tyhjät
+rivit ovat käytäviä. Kommentit (suomeksi!) ovat hologrammien repliikkejä.
+
+Seinissä näkyy itse koodi (kentän drawOverlay piirtää merkit). Koodiseinät
+ovat kaivettavia, joten poralla voi kaivaa lähdekoodin läpi.
+```
+
+| Säätö | Oletus | Selitys |
+|---|---|---|
+| `strata` | `{ data/levels, game, states, behaviours, engine/simulations, engine/generators, engine, lib }` | kerrokset ylhäältä alas (kansiot) |
+| `linesPerFile` | `14` | montako riviä kustakin tiedostosta |
+| `filesPerStratum` | `3` | montako tiedostoa kerrosta kohden |
+| `tunnels` | `3` | eroosiotunneleita (madot kaivavat koodin läpi) |
+| `holograms` | `10` | kommenttihologrammeja |
+| `wall` | `"code_wall"` | koodiseinä |
+| `floor` | `"code_floor"` | käytävä |
+| `width` | `96` | leveys (merkkejä) |
+| `height` | `110` | korkeus (rivejä) |
+
+**Esimerkit** (`love . --preview codebase`):
+
+*this_game*  
+![codebase/this_game](docs/generators/codebase__this_game.png)
+
+
 ## composite
 
 ```
@@ -313,16 +386,16 @@ Osan muut kentät ovat sen generaattorin säätöjä.
 
 **Esimerkit** (`love . --preview composite`):
 
-*forest_ruins*: `floor = "path", parts = { table: 0x7fdbf1132d10, table: 0x7fdbf1132d58 }, wall = "tree"`  
+*forest_ruins*: `floor = "path", parts = { table: 0x7f08d605d6b0, table: 0x7f08d605d730 }, wall = "tree"`  
 ![composite/forest_ruins](docs/generators/composite__forest_ruins.png)
 
-*cave_and_mine*: `parts = { table: 0x7fdbf1132f88, table: 0x7fdbf114a148 }, wall = "rock"`  
+*cave_and_mine*: `parts = { table: 0x7f08d605d960, table: 0x7f08d605da80 }, wall = "rock"`  
 ![composite/cave_and_mine](docs/generators/composite__cave_and_mine.png)
 
-*maze_in_forest*: `floor = "path", parts = { table: 0x7fdbf114a378, table: 0x7fdbf114a3f8 }, wall = "tree"`  
+*maze_in_forest*: `floor = "path", parts = { table: 0x7f08d68a1ed0, table: 0x7f08d68a1f18 }, wall = "tree"`  
 ![composite/maze_in_forest](docs/generators/composite__maze_in_forest.png)
 
-*hive_in_cave*: `parts = { table: 0x7fdbf1133e48, table: 0x7fdbf1133ef8 }, wall = "rock"`  
+*hive_in_cave*: `parts = { table: 0x7f08d68a21a8, table: 0x7f08d68a2258 }, wall = "rock"`  
 ![composite/hive_in_cave](docs/generators/composite__hive_in_cave.png)
 
 
@@ -387,6 +460,47 @@ joka tekee kartan itse (usein muiden generaattoreiden ja Gridin avulla).
 | `floor` | `"floor"` | yhdistämisen ruutu |
 | `width` | `60` | leveys |
 | `height` | `40` | korkeus |
+
+
+## desert
+
+```
+Aavikko: dyynit, hiekkakivimesat malmisuonineen, kuivunut joenuoma,
+suolatasangot ja keidas. Reunalla labyrintin suu (STORY.md: "A labyrinth
+mouth at the edge of the desert is known, but nobody goes in").
+
+  * dyynit: kohinan ääriviivat (dune_ridge) tuulen suuntaan venytettyinä
+  * mesat: korkein kohina -> hiekkakivi, jonka sisällä malmisuonia
+  * joenuoma: mutkitteleva halkeillut maa (cracked_earth)
+  * suola: matalin kohina kuivuneiden järvien pohjilla
+  * keidas: vettä, ruohoa ja puita (tai kangastus)
+```
+
+| Säätö | Oletus | Selitys |
+|---|---|---|
+| `scale` | `14` | maaston mittakaava |
+| `mesas` | `0.78` | kohinan raja, jonka yläpuolella on hiekkakiveä (pienempi = enemmän) |
+| `ore` | `0.12` | malmisuonien osuus mesojen reunoilla |
+| `salt` | `0.18` | kohinan raja, jonka alapuolella on suolaa |
+| `wind` | `1.6` | tuulen venytys (dyynit pitkittyvät vaakasuunnassa) |
+| `riverbed` | `true` | kuivunut joenuoma |
+| `oasis` | `true` | keidas |
+| `labyrinthMouth` | `true` | labyrintin suu reunalla (teleportti labyrinttiin) |
+| `wall` | `"sandstone"` | reunat ja mesat |
+| `floor` | `"dune"` | hiekka |
+| `width` | `90` | leveys |
+| `height` | `56` | korkeus |
+
+**Esimerkit** (`love . --preview desert`):
+
+*dunes*  
+![desert/dunes](docs/generators/desert__dunes.png)
+
+*badlands*: `mesas = 0.62, ore = 0.2, salt = 0.1`  
+![desert/badlands](docs/generators/desert__badlands.png)
+
+*salt_flats*: `mesas = 0.88, oasis = false, salt = 0.4`  
+![desert/salt_flats](docs/generators/desert__salt_flats.png)
 
 
 ## dungeon

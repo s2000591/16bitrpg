@@ -49,6 +49,13 @@ function love.load(args)
         return
     end
 
+    -- Tallennus ladataan vain tavallisessa pelissä (ei testeissä)
+    if not hasArg(args, "--tour") and not hasArg(args, "--smoke") then
+        require("engine.world").load()
+    else
+        require("engine.world").enabled = false -- automaattiajot eivät tallenna
+    end
+
     if hasArg(args, "--tour") then
         require("tests.tour").install()
     elseif hasArg(args, "--smoke") then
@@ -73,6 +80,16 @@ function love.draw()
     push:start()
     Gamestate.draw()
     push:finish()
+end
+
+function love.quit()
+    local Gamestate = require("lib.hump.gamestate")
+    local play = require("states.play")
+    local world = require("engine.world")
+    if play.level and not play.noSnapshot then
+        world.snapshot(play.level)
+        world.save()
+    end
 end
 
 function love.resize(w, h)

@@ -7,6 +7,7 @@ B.initial = "idle"
 
 function B.init(e, level, brain)
     brain.hx, brain.hy = steer.center(e)
+    e.villagerId = tostring(1000 + level.rng:random(8999)) -- vanha asiakasnumero robotin näkymään
 end
 
 B.states = {

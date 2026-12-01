@@ -1,5 +1,6 @@
 -- Tulikärpänen: bioluminesenssi pimeissä kentissä.
 return {
+    robotLabel = "LIGHTING (BIOLOGICAL)",
     displayName = "Firefly",
     behaviour = "firefly",
     collider = { ghost = true },

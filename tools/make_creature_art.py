@@ -192,6 +192,57 @@ def villager(colors):
     return img
 
 
+def worm(fr, f):
+    c, d = (180, 120, 90, 255), (140, 90, 70, 255)
+    blob(fr, 8, 10, 7, 5, c)
+    for i in range(0, 14, 3):
+        rect(fr, i + 1, 7 + (i // 3 + f) % 2, 1, 6, d)
+    rect(fr, 1, 6, 5, 3, (90, 30, 30, 255))                     # suu
+    for x in (1, 3, 5):
+        put(fr, x, 6, WHITE)
+
+
+def scarab(fr, f):
+    blob(fr, 6, 5, 5, 4, (40, 90, 110, 255))
+    rect(fr, 6, 1, 1, 8, (20, 50, 60, 255))
+    blob(fr, 2, 5, 2, 2, (30, 60, 70, 255))
+    for i, x in enumerate([3, 6, 9]):
+        put(fr, x, 9 - (i + f) % 2, BLACK); put(fr, x, 1 + (i + f) % 2, BLACK)
+
+
+def bat(fr, f):
+    blob(fr, 5, 4, 2, 2, (60, 50, 60, 255))
+    wing = (90, 70, 90, 255)
+    if f == 0:
+        rect(fr, 0, 2, 3, 2, wing); rect(fr, 7, 2, 3, 2, wing)
+    else:
+        rect(fr, 0, 5, 3, 2, wing); rect(fr, 7, 5, 3, 2, wing)
+    put(fr, 4, 3, (255, 80, 80, 255)); put(fr, 6, 3, (255, 80, 80, 255))
+
+
+def slag(fr, f):
+    blob(fr, 7, 7, 6, 4 + f, (90, 50, 40, 255))
+    for p in [(4, 6), (8, 5), (10, 8), (6, 9)]:
+        put(fr, p[0], p[1] - f, (255, 140, 40, 255))
+    put(fr, 3, 5, (255, 220, 120, 255))
+
+
+def owl(fr, f):
+    blob(fr, 7, 8, 5, 6, (130, 100, 70, 255))
+    blob(fr, 7, 10, 3, 3, (190, 170, 140, 255))
+    blob(fr, 5, 5, 2, 2, (240, 220, 160, 255)); blob(fr, 9, 5, 2, 2, (240, 220, 160, 255))
+    put(fr, 5, 5, BLACK); put(fr, 9, 5, BLACK); put(fr, 7, 7, (230, 170, 60, 255))
+    if f:
+        rect(fr, 0, 6, 3, 5, (110, 84, 60, 255)); rect(fr, 11, 6, 3, 5, (110, 84, 60, 255))
+
+
+def helperbot(fr, f):
+    rect(fr, 2, 4, 8, 6, (200, 170, 80, 255)); rect(fr, 2, 4, 8, 1, (240, 210, 120, 255))
+    rect(fr, 3, 6, 2, 2, (40, 40, 40, 255)); rect(fr, 7, 6, 2, 2, (40, 40, 40, 255))
+    rect(fr, 5, 1, 1, 3, (100, 100, 110, 255)); put(fr, 5, 0, (255, 80, 80, 255) if f else (120, 40, 40, 255))
+    rect(fr, 2, 10, 8, 2, (60, 60, 66, 255))
+
+
 def prop_images():
     props = {}
     c = Image.new("RGBA", (14, 14))                             # crate
@@ -268,6 +319,21 @@ def prop_images():
     props["speaker"] = sp
     w = Image.new("RGBA", (6, 6)); blob(w, 3, 3, 2.5, 2.5, (240, 240, 240, 220))
     props["webshot"] = w
+    o = Image.new("RGBA", (8, 7)); blob(o, 4, 3.5, 3.5, 3, (90, 80, 90, 255)); put(o, 3, 2, (190, 150, 255, 255)); put(o, 5, 4, (190, 150, 255, 255))
+    props["ore"] = o
+    i = Image.new("RGBA", (10, 6)); rect(i, 1, 1, 8, 4, (200, 200, 210, 255)); rect(i, 1, 1, 8, 1, (250, 250, 255, 255)); rect(i, 0, 4, 10, 2, (150, 150, 160, 255))
+    props["ingot"] = i
+    n = Image.new("RGBA", (6, 2)); rect(n, 0, 0, 6, 2, (200, 200, 210, 255))
+    props["nail"] = n
+    def weapon(colors):
+        img = Image.new("RGBA", (12, 10))
+        rect(img, 0, 3, 9, 4, colors[0]); rect(img, 2, 6, 3, 4, colors[1]); rect(img, 9, 4, 3, 2, colors[2])
+        return img
+    props["weapon_drill"] = weapon(((200, 160, 60, 255), (90, 90, 100, 255), (220, 220, 230, 255)))
+    props["weapon_nailgun"] = weapon(((80, 140, 200, 255), (60, 60, 70, 255), (200, 200, 210, 255)))
+    props["weapon_sonic"] = weapon(((180, 80, 200, 255), (60, 60, 70, 255), (255, 200, 255, 255)))
+    ball = Image.new("RGBA", (10, 10)); blob(ball, 5, 5, 4.5, 4.5, (150, 120, 90, 255)); put(ball, 3, 3, (190, 150, 255, 255)); put(ball, 6, 6, (190, 150, 255, 255))
+    props["ore_ball"] = ball
     return props
 
 
@@ -284,6 +350,12 @@ def main():
     sheet_lr(12, 12, builder).save(OUT / "builder.png")
     frames_row(6, 6, firefly).save(OUT / "firefly.png")
     sheet_lr(14, 11, hare6).save(OUT / "hare6.png")
+    sheet_lr(16, 14, worm).save(OUT / "worm.png")
+    sheet_lr(12, 10, scarab).save(OUT / "scarab.png")
+    frames_row(10, 8, bat).save(OUT / "bat.png")
+    sheet_lr(14, 12, slag).save(OUT / "slag.png")
+    frames_row(14, 14, owl).save(OUT / "owl.png")
+    sheet_lr(12, 12, helperbot).save(OUT / "helperbot.png")
     palettes = [
         ((180, 60, 60, 255), (90, 60, 40, 255), (230, 190, 160, 255)),
         ((60, 110, 180, 255), (200, 200, 190, 255), (220, 180, 150, 255)),

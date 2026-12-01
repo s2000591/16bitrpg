@@ -1,6 +1,7 @@
 -- Hylätty prototyyppi: kuusijalkainen jänis. Liian nopea omaksi parhaakseen.
 return {
     extends = "creature",
+    robotLabel = "REJECTED PROTOTYPE H-6",
     displayName = "Six-legged hare",
     logText = "LOG: Subject: prototype H-6. Status: rejected. Legs: too many.",
     behaviour = "rat",

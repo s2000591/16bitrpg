@@ -78,12 +78,58 @@ function hud.draw(level, debug)
 
     -- Viestit alareunassa
     for i, m in ipairs(hud.messages) do
-        local y = H - 6 - (#hud.messages - i + 1) * 11
+        local y = H - 18 - (#hud.messages - i + 1) * 11
         local a = math.min(1, m.t)
         love.graphics.setColor(0, 0, 0, 0.6 * a)
         love.graphics.rectangle("fill", 4, y - 1, font:getWidth(m.text) + 6, 11)
         love.graphics.setColor(0.85, 1, 0.85, a)
         love.graphics.print(m.text, 7, y)
+    end
+
+    -- Populaatiokäyrä (G)
+    if level.showGraph and level.population then
+        local pop = level.population
+        local gx, gy, gw, gh = W - 170, 18, 160, 90
+        love.graphics.setColor(0, 0, 0, 0.75)
+        love.graphics.rectangle("fill", gx, gy, gw, gh + 24)
+        local maxN = 1
+        for _, ser in pairs(pop.series) do
+            for t = math.max(1, pop.t - 119), pop.t do maxN = math.max(maxN, ser[t] or 0) end
+        end
+        local palette = { { 1, 0.4, 0.4 }, { 0.4, 1, 0.4 }, { 0.5, 0.6, 1 }, { 1, 0.9, 0.3 }, { 1, 0.5, 1 }, { 0.4, 1, 1 } }
+        local names = {}
+        for name in pairs(pop.series) do table.insert(names, name) end
+        table.sort(names)
+        local legendX = gx + 4
+        for i, name in ipairs(names) do
+            local c = palette[(i - 1) % #palette + 1]
+            local ser = pop.series[name]
+            local pts = {}
+            for t = math.max(1, pop.t - 119), pop.t do
+                local n = ser[t] or 0
+                table.insert(pts, gx + (t - math.max(1, pop.t - 119)) * gw / 120)
+                table.insert(pts, gy + gh - n / maxN * (gh - 4))
+            end
+            love.graphics.setColor(c[1], c[2], c[3], 1)
+            if #pts >= 4 then love.graphics.line(pts) end
+            if i <= 6 then
+                love.graphics.print(name:sub(1, 6), legendX, gy + gh + 2 + math.floor((i - 1) / 3) * 10)
+                legendX = (i % 3 == 0) and gx + 4 or legendX + 52
+            end
+        end
+    end
+
+    -- Työkalu, aikakiihdytys ja robotin näkymä
+    if p and not p.removed then
+        local weapons = require("engine.weapons")
+        local w = weapons.current(p)
+        local tags = { "TOOL: " .. w.name }
+        if level.robotView then table.insert(tags, "ROBOT VIEW") end
+        local text = table.concat(tags, "  ")
+        love.graphics.setColor(0, 0, 0, 0.5)
+        love.graphics.rectangle("fill", 4, H - 16, font:getWidth(text) + 6, 11)
+        love.graphics.setColor(0.8, 0.9, 1, 1)
+        love.graphics.print(text, 7, H - 15)
     end
 
     -- Debug

@@ -11,7 +11,13 @@ local input = baton.new({
         attack  = { "key:space", "key:j", "button:a" },
         interact = { "key:e", "key:k", "button:x" },
         pause   = { "key:escape", "key:p", "button:start" },
-        buzzer  = { "key:m", "key:l", "button:y" },     -- robotin summeri (melodia)
+        buzzer  = { "key:m", "button:y" },     -- robotin summeri (melodia)
+        weapon  = { "key:q", "button:rightshoulder" },  -- vaihda työkalua
+        robotview = { "key:v", "button:back" },         -- robotin näkymä
+        log     = { "key:tab", "key:l" },               -- havaintoloki
+        timewarp = { "key:t" },                         -- aikakiihdytin
+        graph   = { "key:g" },                          -- populaatiokäyrä
+        music   = { "key:n" },                          -- ekosysteemin musiikki päälle/pois
     },
     pairs = {
         move = { "left", "right", "up", "down" },

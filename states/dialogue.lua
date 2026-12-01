@@ -27,6 +27,7 @@ local flags = require("engine.flags")
 local quests = require("engine.quests")
 local signals = require("engine.signals")
 local audio = require("engine.audio")
+local language = require("engine.language")
 
 local dialogue = {}
 
@@ -53,7 +54,8 @@ function dialogue:open(name)
     if node.effect then node.effect(self.ctx) end
     local text = node.text
     if type(text) == "function" then text = text(self.ctx) end
-    self.text = text or ""
+    -- kielen muutos: {sanat} näkyvät sotkuna, kunnes robotti oppii ne
+    self.text = language.render(text or "", true)
     self.shown = 0
     self.choice = 1
     self.options = {}
@@ -114,7 +116,7 @@ function dialogue:draw()
         for i, o in ipairs(self.options) do
             local sel = i == self.choice
             love.graphics.setColor(sel and 0.5 or 0.45, sel and 1 or 0.7, sel and 0.8 or 0.6, 1)
-            love.graphics.print((sel and "> " or "  ") .. o.text, x + 12, y + boxH - (#self.options - i + 1) * 10 - 6)
+            love.graphics.print((sel and "> " or "  ") .. language.render(o.text, false), x + 12, y + boxH - (#self.options - i + 1) * 10 - 6)
         end
         if #self.options == 0 then
             love.graphics.setColor(0.6, 0.8, 0.7, 0.5 + 0.5 * math.sin(love.timer.getTime() * 6))

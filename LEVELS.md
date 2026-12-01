@@ -14,9 +14,16 @@ paluuteleportti, ja F4 palauttaa huoneeseen mistä tahansa.
 | WASD / nuolet | liike |
 | Välilyönti / J | lyönti: rikkoo myös pensaat, sieniseinät, vahan ja homeen |
 | E / K | käytä, puhu, lue |
-| M / L | robotin summeri: soita säveliä 1–5 (aluksi vain 1–3) |
+| Q | vaihda työkalu (käsi, pora, naulapyssy, äänipulssi) |
+| M | robotin summeri: soita säveliä 1–5 (aluksi vain 1–3) |
+| V | robotin näkymä: 300 vuotta vanhat luokitukset, piilossa olevat olennot |
+| Tab / L | havaintoloki |
+| T | aikakiihdytin x8 |
+| G | populaatiokäyrä |
+| N | ekosysteemin musiikki päälle/pois |
 | Esc / P | tauko |
 | F1–F6 | debug: törmäykset, tiedot, näkökenttä, teleporttihuone, uusi ja sama kenttä |
+| F8 | pyyhi tallennus |
 
 ## Kentät
 
@@ -41,6 +48,12 @@ paluuteleportti, ja F4 palauttaa huoneeseen mistä tahansa.
 | **derelict_station** | `wfc` | roskienkerääjä, hologrammit |
 | **puzzle_lab** | Tiled | viisi puzzlehuonetta (ks. alla) |
 | **generator_zoo** | satunnainen | joka kerta eri generaattori (F5 = seuraava) |
+| **desert** | `desert` | dyynimadot (älä liiku!), skarabeet malmipalloineen, malmisuonet, keidas-hologrammi, labyrintin suu |
+| **ore_plant** | `custom` + sulatto | malmikouru → liukuhihna → sulatto → harkko → työpenkki; rakentajat ottavat tehtaan käyttöön, kuonaolennot, laava |
+| **code_archaeology** | `codebase` | pelin oma lähdekoodi kerroksina, kommentit hologrammeina, pora kaivaa koodin läpi |
+| **food_web** | `forest` + lisääntyminen | rotat, päästäiset, käärmeet, pöllöt; populaatiokäyrä, aikakiihdytin |
+| **program_lab** | `custom` | ohjelmoitavat apurobotit ja ohjelmointipääte |
+| **audio_canyon** | `audiomap` | kenttä on tehty biisistä, ja biisi soi taustalla |
 
 Uusi kenttä on yksi tiedosto `data/levels/<nimi>.lua`, ja teleporttihuoneeseen
 sen saa lisäämällä rivin `tools/make_maps.py`:n `HUB_DESTINATIONS`-listaan.
@@ -48,6 +61,44 @@ Kenttä voi käyttää mitä tahansa generaattoria, Tiled-karttaa tai omaa
 `build`-funktiota (generaattori `custom`). Lisäksi kentällä voi olla
 `simulations`, `darkness`, `fov`, `spawns` (myös `on = { "grass" }` ja
 `props`) ja `onLoad(level)` omille säännöille.
+
+## Malmi, harkot ja työkalut
+
+Malmia saa monesta paikasta: houkuteltu minotauri kaivaa sitä malmisuonella,
+kaivoksen ja aavikon malmisuonet (`ore_vein`) antavat malmia poralla, ja
+skarabeiden malmipallot hajoavat malmiksi. Jalostamossa malmi pudotetaan
+kouruun, liukuhihna vie sen sulattoon (kun virta on päällä) ja harkko tulee
+ulos toiselle hihnalle. Työpenkillä harkoista tehdään työkaluja:
+
+| Työkalu | Hinta | Mistä muuten | Mitä tekee |
+|---|---|---|---|
+| Manipulaattorikäsi | – | aina | lyö, rikkoo pensaat ja pehmeät seinät |
+| Pora | 2 harkkoa | vanha kaivos, koodiarkeologia | kaivaa kaivettavat seinät, malmisuonista malmia |
+| Naulapyssy | 3 harkkoa | rauniokaupunki | ampuu nauloja |
+| Äänipulssi | 4 harkkoa | kristalliluola | tönäisee ja tainnuttaa biokoneet (ne ovat ääniohjattuja) |
+
+## Erikoiset mekaniikat
+
+- **Robotin näkymä (V):** maailma robotin vanhentuneiden rekisterien läpi.
+  Kyläläiset ovat "SERVICE CLIENT 5743", lehmä "LIVESTOCK UNIT (CONTAINS
+  FOREIGN CODE)" ja hiekan alla oleva dyynimato "SUBSURFACE CONTACT".
+- **Havaintoloki (Tab):** olento etenee tilasta UNKNOWN tilaan CLASSIFIED
+  ja lopulta tarkoituksen tunnistamiseen sen mukaan, kauanko sitä on katseltu.
+- **Kieli on muuttunut:** {aaltosulkeissa} olevat sanat näkyvät sotkuna,
+  kunnes robotti on kuullut ne kolmesti. Sen jälkeen robotti voi käyttää
+  niitä itse (Ainon dialogissa "QUERY: BULLHEAD?").
+- **Pysyvä maailma:** kentät muistavat tilansa, ja poissaoloaika simuloidaan
+  palatessa. Tallennus tehdään automaattisesti (`save.json`).
+- **Soiva ekosysteemi:** tapahtumat ovat rumpuja, olennot soittavat
+  näkyessään. Omat samplet kansioon `data/music/samples/` (ks. README siellä).
+- **Ravintoverkko:** `breeds` ja `hunger` komponentteina, populaatiot
+  heilahtelevat. Kokeile ajaa aikaa x8 ja katsoa käyrää.
+- **Ohjelmoitavat apurobotit:** kolme sääntöä "WHEN ehto → toiminto".
+  Ehdot: ALWAYS, SEE RAT, SEE RUBBLE, SEE ORE, NEAR ME, FAR FROM ME, FACING
+  SOFT WALL. Toiminnot: WAIT, FOLLOW, WANDER, CHASE RAT, REPAIR, DIG,
+  COLLECT ORE, BRING ORE TO ME, FLEE.
+- **Säännönvalitsin** elävässä labyrintissa: Maze, Mazectric, Coral, Anneal
+  tai pysäytys.
 
 ## Tehtävät
 
@@ -104,8 +155,26 @@ päällä. Teleporttihuoneessa ovat harjoitusversiot.
 | tulikärpänen | valaisee pimeää | bioluminesenssi |
 | kyläläinen, kukko | kävelevät kotinsa lähellä, juttelevat | maaseudun koalitio |
 | prototyypit (H-6, C-12) | jänis kuudella jalalla, kana liian monella | hylättyjen prototyyppien holvi |
+| dyynimato | hiekan alla, seuraa tärinää (liikettä), nousee puremaan | kastelujärjestelmän poraaja ilman valvontaa |
+| skarabee | kerää malmipölyä palloiksi ja vierittää niitä | biologinen malminkerääjä |
+| kaikulepakko | lentää pimeässä, kaikuluotaus valaisee hetkeksi | biologinen kartoitusdrooni |
+| kuonaolento | kuuma, hidas, jättää kuumaa kuonaa, kuollessa malmia | sulaton jäte, joka liikkuu |
+| pöllö | lentää, sukeltaa rottien ja käärmeiden päälle, lisääntyy | ravintoverkon huippu |
+| apurobotti | ajaa sille kirjoitettua ohjelmaa | samaa sarjaa kuin robotti, pienempi |
+| tehtaan käyttäjä | rakentaja, joka kuittaa vuoron 287 vuoden tauon jälkeen | vuoro 4471 |
 
-## Ideoita jatkoon
+## Ideoita jatkoon (seuraava kierros)
+
+- **Biisin soittopaikka kanjonissa:** robotin x-sijainti = biisin aika, eli
+  kävely "scrubbaa" biisiä.
+- **Kielen oppiminen kirjoista:** arkistosta sanakirjoja, ja robotti
+  käyttää sanoja väärin ("QUERY: IS THIS YOUR BULLHEAD?").
+- **Apurobottiparvi** ja ehtoihin muisti (laskurit), jolloin säännöistä
+  tulee pieni ohjelmointikieli.
+- **Ekosysteemimusiikin tallennus:** pelin soittama "biisi" tallennetaan
+  MIDI-tiedostoksi, jonka voi avata FL Studiossa.
+
+## Vanhempia ideoita
 
 - **Kaapelikanava:** pieni, ahdas kenttä seinien sisällä, jossa seurataan
   kaapelia päästäisten katkaisukohtaan. Tarinan avainhetki.

@@ -37,6 +37,7 @@ Level.systemModules = {
     "engine.systems.puzzle",
     "engine.systems.combat",
     "engine.systems.status",
+    "engine.systems.lifecycle",
     "engine.systems.lifetime",
     "engine.systems.animation",
 }
@@ -108,7 +109,7 @@ function Level.load(name, seed)
         for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 2, 0 }, { 0, 2 } }) do
             if not self.map:isSolid(ptx + d[1], pty + d[2]) then
                 local x, y = self.map:tileCenter(ptx + d[1], pty + d[2])
-                self:spawn("teleporter", x, y, { interact = { level = "hub", prompt = "Return to hub" } })
+                self:spawn("teleporter", x, y, { interact = { level = "hub", prompt = "Return to hub" }, returnPad = true })
                 break
             end
         end
@@ -198,8 +199,14 @@ end
 -- Kaivaa seinän, jos se on kaivettavissa. Palauttaa true onnistuessa.
 function Level:dig(tx, ty, into)
     if not self.map:isDiggable(tx, ty) then return false end
+    local wasOre = self.map:is(tx, ty, "ore_vein")
     self.map:set(tx, ty, into or "rubble")
     events.emit("tile_dug", tx, ty)
+    if wasOre then
+        -- malmisuonesta irtoaa malmia
+        local x, y = self.map:tileCenter(tx, ty)
+        self:spawn("ore", x, y)
+    end
     return true
 end
 
@@ -227,6 +234,17 @@ end
 function Level:kill(e, killer)
     if e.dead then return end
     e.dead = true
+    if killer and killer.hunger and e.prefab then
+        for _, food in ipairs(killer.hunger.eats or {}) do
+            if food == e.prefab then killer.hunger.t = 0 end
+        end
+    end
+    if e.drops then
+        local cx, cy = steer.center(e)
+        for i, item in ipairs(e.drops) do
+            self:spawn(item, cx + (i - 1) * 4 - 2, cy)
+        end
+    end
     behaviours.hook(e, "onDeath", self, killer)
     if e.deathEffect then
         local cx, cy = steer.center(e)
@@ -396,6 +414,21 @@ function Level:update(dt)
     self.ecs:update(dt, isUpdateSystem)
     for _, sim in ipairs(self.sims) do sim:update(dt) end
     self:updateFov(false)
+
+    -- Havaintoloki: näkyvissä olevien olentojen katseluaika kertyy
+    self.observeTimer = (self.observeTimer or 0) + dt
+    if self.observeTimer >= 0.5 and self.player and not self.player.removed then
+        self.observeTimer = 0
+        local px, py = steer.center(self.player)
+        local seen = {}
+        for _, e in ipairs(self:nearby(px, py, 140, function(o) return o.logText and not seen[o.prefab] end)) do
+            if self:isVisible(steer.center(e)) then
+                seen[e.prefab] = true
+                flags.add("observed." .. e.prefab, 0.5)
+                if not flags.get("seen." .. e.prefab) then flags.set("seen." .. e.prefab) end
+            end
+        end
+    end
 end
 
 -- Piirtää kentän kameran näkemältä alueelta (x, y, w, h)
@@ -408,7 +441,7 @@ function Level:draw(x, y, w, h, debug)
     -- Olennot piirtojärjestykseen: ensin z, sitten alareunan y
     local list = {}
     for _, e in ipairs(self.ecs.entities) do
-        if not e.removed and (e.sprite or e.shape or e.beam) then
+        if not e.removed and (e.sprite or e.shape or e.beam) and (not e.hidden or self.robotView) then
             local ex, ey = e.pos.x, e.pos.y
             if ex + e.size.w + 32 > x and ex - 32 < x + w and ey + e.size.h + 32 > y and ey - 32 < y + h
                 and (e.player or self:isVisible(steer.center(e))) then
@@ -427,6 +460,8 @@ function Level:draw(x, y, w, h, debug)
     local font = assets.font(8)
     love.graphics.setFont(font)
     for _, e in ipairs(list) do render.speech(e, font) end
+    if self.def.drawOverlay then self.def.drawOverlay(self, x, y, w, h) end
+    if self.robotView then render.robotView(self, list, x, y, w, h, font) end
 
     if debug and debug.showColliders then render.debugColliders(self, x, y, w, h) end
 end

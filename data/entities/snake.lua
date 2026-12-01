@@ -1,6 +1,7 @@
 -- Käärme: tuotiin syömään päästäisiä (kuin mummo, joka nieli kärpäsen).
 return {
     extends = "creature",
+    robotLabel = "PEST CONTROL TIER 2",
     displayName = "Snake",
     logText = "LOG: Subject: snake. Introduced to control shrews. Shrews: uncontrolled.",
     behaviour = "snake",
