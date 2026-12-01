@@ -32,11 +32,21 @@ LuaLS settings in `.vscode/settings.json`: `"Lua.runtime.version": "LuaJIT"`,
 plus either the LÖVE addon (Addon Manager, needs git in PATH) or
 `"Lua.diagnostics.globals": ["love"]`.
 
-## How I work
+## How the code is made
 
-I write the game code myself to improve as a programmer. AI is used as a
-mentor: hints, pointers to where a problem is, explanations and
-brainstorming, not ready-made code.
+The code is mostly written by AI (Claude). I edit things myself, e.g. creature
+behaviour and puzzles.
+
+## Decisions so far
+
+- **Movement**: free (not tile by tile)
+- **Combat**: real-time
+- **Maps**: generated parts and handmade Tiled maps together
+- **Libraries**: use existing ones as much as possible
+- **Resolution / pixel scale**: decided later. The game is not strictly
+  16-bit, so it can make use of modern machines.
+- **Engine structure**: as flexible as possible, because not everything the
+  game needs is known yet
 
 ## Plans
 
