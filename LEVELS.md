@@ -163,6 +163,59 @@ päällä. Teleporttihuoneessa ovat harjoitusversiot.
 | apurobotti | ajaa sille kirjoitettua ohjelmaa | samaa sarjaa kuin robotti, pienempi |
 | tehtaan käyttäjä | rakentaja, joka kuittaa vuoron 287 vuoden tauon jälkeen | vuoro 4471 |
 
+## Otusideoita (ei vielä toteutettu)
+
+Sama kaava kuin nykyisillä: fantasiahahmo, scifi-selitys ja yksi yksinkertainen sääntö.
+
+**Arkiston peliosastolta** (järjestelmä ei erottanut pelejä biologiasta):
+
+| Otus | Sääntö ja käyttö | Tarinassa |
+|---|---|---|
+| **Ratsu** | liikkuu vain L-hypyin ja hyppää seinien yli; selässä pääsee muuten saavuttamattomiin paikkoihin | kuriirieläin, jonka liiketaulukko tuli shakkitiedostosta |
+| **Matopelin käärme** | kasvaa jokaisesta syödystä päästäisestä, ei voi ylittää omaa häntäänsä; pitkä käärme tukkii käytävät, ja sen voi johdattaa umpisolmuun | tuholaistorjunta, jonka säännöt tulivat matopelistä |
+| **Miinakukka** | terälehtien määrä = haudattujen asioiden määrä ympärillä; aavikolla näyttää dyynimadot ennalta | vanha maaperäanturi |
+
+**Laskennan eläimet** (järjestelmä siirsi laskentansa biologiaan; roskienkerääjän sukua):
+
+| Otus | Sääntö ja käyttö | Tarinassa |
+|---|---|---|
+| **Jonottajat** | asettuvat jonoon kaiken eteen, mikä näyttää tiskiltä; tukkivat ovia, jonon voi siirtää pystyttämällä "tiskin" muualle | FIFO-jono; virkailijarobotti arvostaa |
+| **Lukkiutujat** | kaksi kohteliasta otusta kapeassa käytävässä, kumpikin odottaa toisen menevän ensin | deadlock, kestänyt 40 vuotta |
+| **Osoitinlintu** | osoittaa aina yhtä asiaa; jos kohdetta ei enää ole, roskienkerääjä hakee linnun. Opetettuna osoittamaan robottia suojaa robotin roskienkerääjältä | osoitin / roikkuva osoitin |
+
+**Myyttiosastolta:**
+
+| Otus | Sääntö ja käyttö | Tarinassa |
+|---|---|---|
+| **Peikko sillalla** | kysyy arvoituksen eikä päästä ohi; kyläläiset kiertävät, robotti osaa vastata protokollalla | tunnistautumiskysely, jonka vastauksia kukaan ei muista |
+| **Lohikäärme** | makaa metallikasan päällä, "tulenhenkäys" on kaasun soihdutus; jos sen häätää, kaasua kertyy kaivokseen | kierrätyslaitoksen sulatto-organismi, kerää romua |
+| **Tonttu** | siivoaa öisin, suuttuu jos nähdään; kyläläiset jättävät puuroa (ravinnetahnaa) tietämättä miksi. Jos robotti tekee sen työt, se alkaa "korjata" vääriä asioita | kotitalouden huoltoyksikkö |
+| **Halla** | jäädyttää maan allaan, hakeutuu lämmön luo ja seuraa robottia; pelottava mutta vaaraton | kylmäorganismi, joka piti geenipankin kylmänä: pankki sulaa, koska Halla lähti vaeltamaan |
+| **Näkki** | laulaa kaivossa; laulu on dyynimatojen kotiinkutsusignaali eli ohjauskoodi madolle | vedenoton majakka |
+
+**Omia:**
+
+| Otus | Sääntö ja käyttö | Tarinassa |
+|---|---|---|
+| **Matkija** | toistaa robotin summerisävelet viiveellä ja kantaa ne muualle: kaukosäädin, joka soittaa 3-2-1:n väärällä hetkellä. Vanhimmat osaavat pätkän hymnistä | lintu, viestinviejä |
+| **Varaajat** | lauma hakeutuu sähkön luo (ja robotin kimppuun); johdatettuna kaiuttimelle antaa sille virran | sähköverkon akkueläimet |
+| **Ratikkatoukka** | jättitoukka kulkee kiskoferomonia pitkin lyhyttä pätkää edestakaisin; kaupunkilaiset matkustavat sillä | kaupungin "toimiva raitiovaunu" |
+| **Kirjatoukat** | syövät tekstiä; söivät biologian ja sadut samaan mahaan | arkiston indeksoijat: fantasiaolentojen alkusyy, tarinan käännekohta |
+
+## Muita ideoita (1.12.2026)
+
+- **Sääntökortti havaintolokiin:** kun olento on ymmärretty, loki näyttää sen tilakoneen kaaviona
+  (käytökset ovat jo dataa, joten kaavio piirtyy niistä).
+- **Kuuntelutila:** olennon tilat soivat sävelinä, jolloin säännön voi oppia korvalla ennen kuin loki tunnistaa sen.
+- **Hymni palasina:** jokaisessa kentässä jokin olento muistaa yhden fraasin (Matkija, kristallit, kaupungin
+  kaiuttimet). Pelaaja kokoaa uuden melodian itse, ja siitä tulee ekosysteemin kello.
+- **Eri kellot:** melodian loputtua alueet ovat ajautuneet omiin rytmeihinsä (pumppuasema, kukko, vuorovesi).
+  Kahden rytmin rajalla olennot törmäilevät: puzzle.
+- **Laskeutumisaluksen liturgia:** kyläläisten temppelimessu on aluksen käynnistystarkistuslista ulkoa
+  opeteltuna. Robotti tunnistaa sen ja voi "vastata" oikeassa kohdassa.
+- **Väärä luokitus:** robotti arkistoi uuden olennon johonkin 300 vuotta vanhaan kategoriaan, ja valinta
+  määrää, miten apurobotit kohtelevat sitä.
+
 ## Ideoita jatkoon (seuraava kierros)
 
 - **Biisin soittopaikka kanjonissa:** robotin x-sijainti = biisin aika, eli
