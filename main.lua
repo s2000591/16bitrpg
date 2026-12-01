@@ -1,0 +1,64 @@
+-- Käynnistys: skaalaus, pelitilat, syöte ja kuuma uudelleenlataus.
+--
+--   love .            peli
+--   love . --test     automaattitestit (tests/run.lua)
+--   love . --smoke    lyhyt automaattiajo ja kuvakaappaus (tests/smoke.lua)
+love.graphics.setDefaultFilter("nearest", "nearest")
+
+local config = require("config")
+local push = require("lib.push")
+local Gamestate = require("lib.hump.gamestate")
+local input = require("engine.input")
+
+local lurker
+
+local function hasArg(args, name)
+    for _, a in ipairs(args or {}) do
+        if a == name then return true end
+    end
+    return false
+end
+
+function love.load(args)
+    push:setupScreen(config.gameWidth, config.gameHeight,
+        love.graphics.getWidth(), love.graphics.getHeight(),
+        { fullscreen = false, resizable = true, pixelperfect = config.pixelPerfect })
+
+    if hasArg(args, "--test") then
+        local ok = require("tests.run").run()
+        love.event.quit(ok and 0 or 1)
+        return
+    end
+
+    if hasArg(args, "--smoke") then
+        require("tests.smoke").install()
+    elseif config.debug.enabled and config.debug.hotReload then
+        lurker = require("lib.lurker")
+        lurker.protected = { ["main.lua"] = true, ["conf.lua"] = true }
+        lurker.quiet = true
+    end
+
+    Gamestate.switch(require("states.play"), config.startLevel)
+end
+
+function love.update(dt)
+    dt = math.min(dt, 1 / 20) -- pitkä tauko (esim. ikkunan raahaus) ei heitä olentoja seinien läpi
+    if lurker then lurker.update() end
+    input:update()
+    Gamestate.update(dt)
+end
+
+function love.draw()
+    push:start()
+    Gamestate.draw()
+    push:finish()
+end
+
+function love.resize(w, h)
+    push:resize(w, h)
+end
+
+function love.keypressed(key)
+    if key == "f11" then push:switchFullscreen() end
+    Gamestate.keypressed(key)
+end

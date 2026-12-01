@@ -1,0 +1,173 @@
+-- Automaattitestit. Ajo: love . --test
+-- Tulostaa jokaisen testin tuloksen ja palauttaa true, jos kaikki menivät läpi.
+local M = {}
+
+local tests = {}
+local function test(name, fn) table.insert(tests, { name = name, fn = fn }) end
+
+local function eq(a, b, msg)
+    if a ~= b then error((msg or "") .. " expected " .. tostring(b) .. ", got " .. tostring(a), 2) end
+end
+
+local Tileset = require("engine.tileset")
+local tiled = require("engine.tiled")
+local mapgen = require("engine.mapgen")
+local entities = require("engine.entities")
+local events = require("engine.events")
+local flags = require("engine.flags")
+local Level = require("engine.level")
+local steer = require("engine.steer")
+
+-- Onko olento kiinteän ruudun sisällä
+local function insideWall(level, e)
+    local map = level.map
+    local x1, y1 = map:toTile(e.pos.x + 0.01, e.pos.y + 0.01)
+    local x2, y2 = map:toTile(e.pos.x + e.size.w - 0.01, e.pos.y + e.size.h - 0.01)
+    for ty = y1, y2 do
+        for tx = x1, x2 do
+            if map:isSolid(tx, ty) then return true end
+        end
+    end
+    return false
+end
+
+local function count(level, prefab)
+    local n = 0
+    for _, e in ipairs(level:all()) do if e.prefab == prefab then n = n + 1 end end
+    return n
+end
+
+test("tileset loads names and properties", function()
+    local ts = Tileset.load("assets/tiles/tileset.tsj")
+    eq(ts:gid("floor"), 1)
+    assert(ts:prop(ts:gid("wall"), "solid"))
+    assert(ts:prop(ts:gid("wall"), "diggable"))
+    assert(ts:prop(ts:gid("wall"), "opaque"), "opaque defaults to solid")
+    assert(not ts:prop(ts:gid("console"), "opaque"))
+end)
+
+test("tiled map loads layers and objects", function()
+    local piece = tiled.load("data/maps/center_room.tmj")
+    eq(piece.width, 15); eq(piece.height, 11)
+    eq(#piece.objects, 1)
+    eq(piece.objects[1].type, "minotaur")
+end)
+
+for _, gen in ipairs({ "maze", "cave", "rooms" }) do
+    test("generator '" .. gen .. "' makes a connected map", function()
+        local ts = Tileset.load("assets/tiles/tileset.tsj")
+        for seed = 1, 5 do
+            local def = { generator = gen, width = 61, height = 41 }
+            if gen == "maze" then def.stamps = { { tiled = "data/maps/center_room.tmj", at = "center" } } end
+            local map = mapgen.build(def, ts, seed)
+            local _, n = mapgen.regions(map)
+            eq(n, 1, gen .. " seed " .. seed .. " regions")
+        end
+    end)
+end
+
+test("level loads player, Tiled objects and random spawns", function()
+    events.clear(); flags.clear()
+    local level = Level.load("labyrinth_test", 42)
+    assert(level.player, "player")
+    eq(count(level, "minotaur"), 1, "minotaur from Tiled")
+    eq(count(level, "rat"), 14, "rats")
+    eq(count(level, "shrew"), 5, "shrews")
+    for _, e in ipairs(level:all()) do
+        assert(not insideWall(level, e), e.prefab .. " spawned inside a wall")
+    end
+end)
+
+test("digging updates the map and collisions", function()
+    events.clear()
+    local level = Level.load("labyrinth_test", 1)
+    local dug
+    events.on("tile_dug", function(tx, ty) dug = { tx, ty } end)
+    local map = level.map
+    for ty = 1, map.height - 2 do
+        for tx = 1, map.width - 2 do
+            if map:isDiggable(tx, ty) and not dug then
+                assert(level:dig(tx, ty))
+                assert(not map:isSolid(tx, ty))
+                assert(level.tileItems[map:index(tx, ty)] == nil, "bump item removed")
+            end
+        end
+    end
+    assert(dug, "tile_dug event")
+    assert(not level:dig(0, 0) or map:isDiggable(0, 0) == false)
+end)
+
+test("hitbox damages other factions once", function()
+    events.clear()
+    local level = Level.load("labyrinth_test", 3)
+    local rat
+    for _, e in ipairs(level:all()) do if e.prefab == "rat" then rat = e break end end
+    rat.health.hp = 2
+    local cx, cy = steer.center(rat)
+    level:spawn("slash", cx, cy, { owner = level.player, damage = { faction = "player" } })
+    level:update(1 / 60) -- lisää iskualueen maailmaan
+    level:update(1 / 60)
+    level:update(1 / 60)
+    eq(rat.health.hp, 1, "hit only once")
+    local ok = level:spawn("slash", cx, cy, { owner = level.player, damage = { faction = "prey" } })
+    level:update(1 / 60); level:update(1 / 60)
+    eq(rat.health.hp, 1, "same faction is not hurt")
+end)
+
+test("entity references are not copied", function()
+    local a = entities.create("rat", 0, 0)
+    local b = entities.create("slash", 0, 0, { owner = a })
+    assert(b.owner == a)
+end)
+
+test("path finding finds a route across the maze", function()
+    events.clear()
+    local level = Level.load("labyrinth_test", 5)
+    local map = level.map
+    local floors = map:floorTiles()
+    local far = floors[#floors]
+    local path = level:path(level.player, map:tileCenter(far[1], far[2]))
+    assert(path and #path > 10, "path")
+end)
+
+test("simulation runs 20 seconds without errors or creatures in walls", function()
+    events.clear(); flags.clear()
+    local level = Level.load("labyrinth_test", 7)
+    local stuns, dug = 0, 0
+    events.on("minotaur_stunned", function() stuns = stuns + 1 end)
+    events.on("tile_dug", function() dug = dug + 1 end)
+    for _ = 1, 60 * 20 do
+        level:update(1 / 60)
+    end
+    for _, e in ipairs(level:all()) do
+        if e.collider then assert(not insideWall(level, e), e.prefab .. " is inside a wall") end
+    end
+    print(string.format("    rats left %d, shrews %d, minotaur stuns %d, tiles dug %d",
+        count(level, "rat"), count(level, "shrew"), stuns, dug))
+end)
+
+test("flags and events", function()
+    events.clear(); flags.clear()
+    local changed
+    events.on("flag_changed", function(name, v) changed = name .. "=" .. tostring(v) end)
+    flags.add("x"); flags.add("x")
+    eq(flags.get("x"), 2)
+    eq(changed, "x=2")
+end)
+
+function M.run()
+    local failed = 0
+    for _, t in ipairs(tests) do
+        local ok, err = xpcall(t.fn, debug.traceback)
+        if ok then
+            print("ok    " .. t.name)
+        else
+            failed = failed + 1
+            print("FAIL  " .. t.name .. "\n" .. tostring(err))
+        end
+    end
+    print(string.format("%d tests, %d failed", #tests, failed))
+    return failed == 0
+end
+
+return M

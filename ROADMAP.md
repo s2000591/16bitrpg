@@ -2,6 +2,13 @@
 
 Carried over from the dungeon prototype's "from sandbox to RPG" plan.
 
+## Engine status
+
+The first engine version exists (see ENGINE.md): game state stack,
+levels from generated + Tiled maps, creatures as data with behaviours as
+state machines, free movement with collisions, real-time combat, field of
+view, path finding, events and flags, hot reload.
+
 ## Systems needed, roughly in order
 
 1. **Game states** (menu, depot/hub, level, dialogue) and switching between

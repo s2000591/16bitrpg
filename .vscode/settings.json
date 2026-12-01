@@ -1,0 +1,6 @@
+{
+    "Lua.runtime.version": "LuaJIT",
+    "Lua.diagnostics.globals": ["love"],
+    "Lua.workspace.ignoreDir": ["lib", ".vscode"],
+    "Lua.workspace.checkThirdParty": false
+}

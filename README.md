@@ -14,23 +14,28 @@ rhythm when shrews dug through a cable. See [STORY.md](STORY.md).
 love .
 ```
 
-On Windows, `print()` output is not shown by default. Run with `lovec.exe`
-(the console version in the LÖVE install folder) or set `t.console = true` in
-`conf.lua`.
+All libraries are included in `lib/`, so nothing else needs installing.
+`conf.lua` turns the console on, so `print()` output is visible on Windows.
+
+**Controls**: WASD / arrows to move, Space or J to attack, E to interact,
+Esc or P to pause, F11 fullscreen. A gamepad works too.
+
+**Debug keys**: F1 colliders, F2 stats, F3 field of view on/off,
+F5 new level (new seed), F6 restart the same level.
+
+Code changes are reloaded while the game runs (lurker), so behaviours can be
+tweaked without restarting.
+
+How the engine works: see **[ENGINE.md](ENGINE.md)** (in Finnish).
 
 ## Tools
 
-- **LÖVE** (bundles LuaJIT, so no separate Lua install is needed)
+- **LÖVE** 11.5 (bundles LuaJIT, so no separate Lua install is needed)
 - **VS Code** with Lua (LuaLS), Local Lua Debugger and Love2D Support
-  (run the game with Alt+L)
-- **Tiled** for maps, **Aseprite / LibreSprite** for sprites,
+  (run the game with Alt+L). LuaLS settings are in `.vscode/settings.json`.
+- **Tiled** for maps (save as .tmj, tile layer format CSV),
+  **Aseprite / LibreSprite** for sprites,
   **Furnace Tracker** for SNES / Mega Drive style music
-- Libraries worth a look: STI (Tiled maps), anim8 (animation), bump.lua
-  (collision), push (pixel-perfect scaling), classic / middleclass (classes)
-
-LuaLS settings in `.vscode/settings.json`: `"Lua.runtime.version": "LuaJIT"`,
-plus either the LÖVE addon (Addon Manager, needs git in PATH) or
-`"Lua.diagnostics.globals": ["love"]`.
 
 ## How the code is made
 
