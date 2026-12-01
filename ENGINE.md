@@ -38,6 +38,7 @@ Yksi frame etenee näin:
 | Kansio | Mitä siellä on | Kuka muokkaa |
 |---|---|---|
 | `engine/` | Moottorin ydin | lähinnä tekoäly |
+| `engine/generators/` | Karttageneraattorit | molemmat |
 | `engine/systems/` | ECS-järjestelmät (liike, taistelu...) | lähinnä tekoäly |
 | `behaviours/` | Olentojen käytös tilakoneina | **sinä** |
 | `data/entities/` | Olentotyypit datana | **sinä** |
@@ -184,9 +185,10 @@ Kartta rakennetaan kenttämäärittelyn mukaan (`engine/mapgen.lua`):
 
 1. Kartta täytetään (oletuksena seinällä).
 2. Tiled-paloille (`stamps`) varataan paikat.
-3. Generaattori tekee loput: `maze` (syvyyshakulabyrintti kuten
-   dungeonissa), `cave` (soluautomaatti), `rooms` (huoneet ja käytävät) tai
-   `none`.
+3. Generaattori tekee loput. Generaattoreita on 16 (labyrintit, luolat,
+   soluautomaatit, metsä, limasieni, kristallit, muurahaispesä, rauniot...),
+   ja ne on kuvattu kuvineen ja säätöineen tiedostossa
+   **[GENERATORS.md](GENERATORS.md)**.
 4. Tiled-palat leimataan paikoilleen. Palan objektikerroksen objektit
    syntyvät olentoina (*Class* = prefabin nimi), ja `player_start` on
    aloituspiste.
@@ -195,7 +197,9 @@ Kartta rakennetaan kenttämäärittelyn mukaan (`engine/mapgen.lua`):
 
 Koko kartan voi tehdä myös pelkästään Tiledissä: `map = { tiled = "data/maps/x.tmj" }`.
 
-Uusi generaattori on yksi funktio: `mapgen.generators.nimi = function(map, opts, rng, reserved) ... end`.
+Uusi generaattori on yksi tiedosto `engine/generators/<nimi>.lua`
+(ks. GENERATORS.md). Apuvälineet (soluautomaatit, kohina, Poisson-levitys,
+reitinhaku) ovat tiedostossa `engine/grid.lua`.
 
 **Tiledin asetukset:** kartan tiedostomuoto JSON (.tmj), tile layerin muoto
 CSV, ortogonaalinen, ei ääretön. Käytä tilesettiä `assets/tiles/tileset.tsj`.
@@ -295,6 +299,8 @@ lyhyt (`engine/tiled.lua`).
 ```
 love . --test     automaattitestit
 love . --smoke    lyhyt automaattiajo, joka ottaa kuvakaappaukset
+love . --preview  generaattoreiden esikatselukuvat
+love . --docs     kirjoittaa GENERATORS.md:n uudelleen
 ```
 
 Testit tarkistavat mm., että jokainen generaattori tekee yhtenäisen kartan,

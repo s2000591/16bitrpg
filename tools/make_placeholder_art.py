@@ -83,12 +83,143 @@ def tileset():
         rect(t, 4 + i * 3, 10, 2, 2, c)
     tiles.append(t)
 
-    img = Image.new("RGBA", (T * len(tiles), T))
+    tiles += extra_tiles()
+    cols = 8
+    rows = (len(tiles) + cols - 1) // cols
+    img = Image.new("RGBA", (T * cols, T * rows))
     for i, t in enumerate(tiles):
-        img.paste(t, (i * T, 0))
+        img.paste(t, ((i % cols) * T, (i // cols) * T))
     out = ROOT / "assets/tiles/tileset.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out)
+    write_tsj(len(tiles), cols, rows)
+
+
+# Ruutujen nimet ja ominaisuudet samassa järjestyksessä kuin kuvassa
+TILE_DEFS = [
+    ("floor", {}), ("floor_alt", {}), ("wall", {"solid": True, "diggable": True}), ("rubble", {}),
+    ("metal_floor", {}), ("metal_wall", {"solid": True}), ("hazard_floor", {}),
+    ("console", {"solid": True, "opaque": False}),
+    ("grass", {}), ("grass_alt", {}), ("tree", {"solid": True}), ("bush", {"opaque": True}),
+    ("water", {"solid": True, "opaque": False}), ("deep_water", {"solid": True, "opaque": False}),
+    ("sand", {}), ("path", {}),
+    ("earth_wall", {"solid": True, "diggable": True}), ("earth_floor", {}),
+    ("crystal", {"solid": True, "opaque": False}), ("slime", {}),
+    ("fungus_wall", {"solid": True, "diggable": True}), ("wax_wall", {"solid": True}),
+    ("honey", {}), ("rail", {}),
+    ("ruin_floor", {}), ("ruin_wall", {"solid": True, "diggable": True}), ("bridge", {}),
+    ("ice", {}), ("rock", {"solid": True}), ("moss", {}), ("mushroom", {}),
+    ("chasm", {"solid": True, "opaque": False}),
+]
+
+
+def write_tsj(count, cols, rows):
+    import json
+    tiles = []
+    for i, (name, props) in enumerate(TILE_DEFS[:count]):
+        p = [{"name": "name", "type": "string", "value": name}]
+        for k, v in props.items():
+            p.append({"name": k, "type": "bool", "value": v})
+        tiles.append({"id": i, "properties": p})
+    tsj = {"columns": cols, "image": "tileset.png", "imageheight": rows * T, "imagewidth": cols * T,
+           "margin": 0, "name": "tileset", "spacing": 0, "tilecount": count, "tiledversion": "1.10.2",
+           "tileheight": T, "tilewidth": T, "type": "tileset", "version": "1.10", "tiles": tiles}
+    with open(ROOT / "assets/tiles/tileset.tsj", "w") as f:
+        json.dump(tsj, f, indent=1)
+
+
+def blob(tile, cx, cy, r, c):
+    for y in range(T):
+        for x in range(T):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                put(tile, x, y, c)
+
+
+def bricks(base, mortar, top, irregular=False):
+    t = Image.new("RGBA", (T, T), base)
+    rect(t, 0, 0, T, 4, top)
+    for row, y in enumerate(range(4, T, 4)):
+        rect(t, 0, y, T, 1, mortar)
+        off = (row * 3 if irregular else (0 if row % 2 == 0 else 4)) % 8
+        for x in range(off, T, 8):
+            rect(t, x, y, 1, 4, mortar)
+    return t
+
+
+def extra_tiles():
+    out = []
+    grass = (70, 120, 56, 255)
+    g_spots = [(58, 104, 46, 255), (86, 138, 66, 255)]
+    out.append(noise_tile(grass, g_spots, 50))                                   # grass
+    t = noise_tile(grass, g_spots, 40)                                           # grass_alt (kukkia)
+    for _ in range(4):
+        put(t, rnd.randrange(T), rnd.randrange(T), rnd.choice([(230, 220, 90, 255), (220, 120, 160, 255), (240, 240, 240, 255)]))
+    out.append(t)
+    t = noise_tile(grass, g_spots, 30)                                           # tree
+    rect(t, 7, 11, 2, 5, (90, 60, 36, 255))
+    blob(t, 8, 7, 6, (34, 82, 40, 255)); blob(t, 6, 6, 3, (48, 104, 52, 255)); blob(t, 10, 8, 2, (28, 70, 34, 255))
+    out.append(t)
+    t = noise_tile(grass, g_spots, 30)                                           # bush
+    blob(t, 5, 10, 4, (50, 100, 44, 255)); blob(t, 11, 9, 4, (44, 92, 40, 255)); blob(t, 8, 7, 4, (60, 116, 52, 255))
+    out.append(t)
+    t = noise_tile((48, 96, 150, 255), [(60, 110, 170, 255)], 20)                # water
+    for i in range(3):
+        rect(t, 2 + i * 5, 4 + i * 4, 4, 1, (140, 190, 230, 255))
+    out.append(t)
+    out.append(noise_tile((28, 56, 110, 255), [(34, 66, 124, 255)], 30))         # deep_water
+    out.append(noise_tile((206, 186, 130, 255), [(190, 170, 116, 255), (220, 200, 146, 255)], 40))  # sand
+    out.append(noise_tile((140, 112, 74, 255), [(126, 100, 64, 255), (152, 124, 84, 255)], 40))     # path
+    out.append(bricks((96, 72, 48, 255), (76, 56, 36, 255), (120, 92, 62, 255), True))              # earth_wall
+    t = noise_tile((86, 66, 46, 255), [(76, 58, 40, 255), (96, 74, 52, 255)], 40)                   # earth_floor
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (40, 30, 56, 255))                             # crystal
+    for (x, y, h) in [(4, 4, 10), (8, 1, 13), (12, 6, 8)]:
+        for i in range(h):
+            w = max(1, min(3, (h - i) // 3 + 1))
+            rect(t, x - w // 2, y + i, w, 1, (150, 120, 240, 255) if i % 3 else (220, 200, 255, 255))
+    out.append(t)
+    t = noise_tile((52, 60, 40, 255), [(140, 200, 60, 255), (110, 170, 50, 255)], 25)               # slime
+    out.append(t)
+    t = noise_tile((80, 60, 70, 255), [(110, 84, 96, 255), (64, 46, 56, 255)], 70)                  # fungus_wall
+    rect(t, 0, 0, T, 3, (140, 110, 120, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (160, 110, 30, 255))                           # wax_wall
+    rect(t, 0, 0, T, 3, (220, 170, 70, 255))
+    for x, y in [(0, 6), (8, 10), (4, 13)]:
+        rect(t, x, y, 8, 1, (120, 80, 20, 255))
+    out.append(t)
+    out.append(noise_tile((230, 170, 50, 255), [(250, 200, 80, 255), (210, 150, 40, 255)], 30))     # honey
+    t = noise_tile((104, 88, 66, 255), [(90, 74, 56, 255)], 20)                  # rail
+    for y in range(1, T, 4):
+        rect(t, 2, y, 12, 2, (110, 76, 46, 255))
+    rect(t, 4, 0, 1, T, (170, 170, 180, 255)); rect(t, 11, 0, 1, T, (170, 170, 180, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (128, 124, 116, 255))                          # ruin_floor
+    rect(t, 0, 0, T, 1, (100, 96, 90, 255)); rect(t, 0, 0, 1, T, (100, 96, 90, 255))
+    rect(t, 8, 0, 1, T, (100, 96, 90, 255)); rect(t, 0, 8, T, 1, (100, 96, 90, 255))
+    for i in range(6):
+        put(t, 3 + i, 10 + (i % 3), (80, 76, 70, 255))
+    out.append(t)
+    out.append(bricks((110, 106, 100, 255), (80, 76, 72, 255), (160, 156, 148, 255)))               # ruin_wall
+    t = noise_tile((48, 96, 150, 255), [(60, 110, 170, 255)], 10)                # bridge
+    for y in range(0, T, 3):
+        rect(t, 1, y, 14, 2, (140, 100, 60, 255))
+    rect(t, 0, 0, 1, T, (90, 60, 36, 255)); rect(t, 15, 0, 1, T, (90, 60, 36, 255))
+    out.append(t)
+    t = noise_tile((190, 220, 236, 255), [(220, 240, 250, 255), (170, 204, 224, 255)], 30)          # ice
+    out.append(t)
+    out.append(noise_tile((60, 60, 64, 255), [(48, 48, 52, 255), (76, 76, 80, 255)], 60))           # rock
+    out.append(noise_tile((62, 88, 58, 255), [(76, 108, 66, 255), (52, 74, 50, 255)], 50))          # moss
+    t = noise_tile((62, 88, 58, 255), [(76, 108, 66, 255)], 30)                  # mushroom
+    for (x, y) in [(4, 6), (10, 10)]:
+        rect(t, x, y + 2, 1, 3, (230, 220, 200, 255))
+        rect(t, x - 2, y, 5, 2, (200, 60, 50, 255))
+        put(t, x - 1, y, (250, 250, 250, 255))
+    out.append(t)
+    t = Image.new("RGBA", (T, T), (8, 8, 12, 255))                               # chasm
+    rect(t, 0, 0, T, 2, (40, 36, 34, 255))
+    out.append(t)
+    return out
 
 
 def robot():

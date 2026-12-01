@@ -1,7 +1,7 @@
 -- Karttojen rakentaminen kenttämäärittelyn perusteella.
 --
 -- Rakennus etenee vaiheittain:
---   1. tyhjä kartta täytetään (oletuksena seinällä)
+--   1. tyhjä kartta täytetään (background, oletuksena generaattorin seinä)
 --   2. käsin tehdyille Tiled-paloille (stamps) varataan paikat
 --   3. generaattori tekee loput (palojen alueet jätetään rauhaan)
 --   4. palat leimataan paikoilleen
@@ -28,97 +28,44 @@ mapgen.isReserved = isReserved
 -- Generaattorit
 ---------------------------------------------------------------------------
 
--- Täydellinen labyrintti syvyyshaulla (kuten dungeon-prototyypissä).
--- Solut ovat parittomissa koordinaateissa, seinät parillisissa.
--- opts.braid (0..1): osuus umpikujista, joihin puhkaistaan lisäreitti
-function mapgen.generators.maze(map, opts, rng, reserved)
-    local w, h = map.width, map.height
-    local visited = {}
-    local function key(x, y) return y * w + x end
-    local function isCell(x, y)
-        return x > 0 and y > 0 and x < w - 1 and y < h - 1 and x % 2 == 1 and y % 2 == 1
-            and not isReserved(reserved, x, y)
-    end
-
-    -- aloitus vasemmasta yläkulmasta lähimmästä vapaasta solusta
-    local sx, sy = 1, 1
-    while not isCell(sx, sy) do
-        sx = sx + 2
-        if sx >= w - 1 then sx, sy = 1, sy + 2 end
-    end
-
-    local stack = { { sx, sy } }
-    visited[key(sx, sy)] = true
-    map:set(sx, sy, "floor")
-    local dirs = { { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 } }
-    while #stack > 0 do
-        local cx, cy = stack[#stack][1], stack[#stack][2]
-        local options = {}
-        for _, d in ipairs(dirs) do
-            local nx, ny = cx + d[1], cy + d[2]
-            if isCell(nx, ny) and not visited[key(nx, ny)] then
-                table.insert(options, { nx, ny })
-            end
+-- Generaattorit ovat tiedostoja engine/generators/<nimi>.lua, ja ne ladataan
+-- tarvittaessa. Generaattorimoduulin muoto:
+--   return {
+--       description = "Lyhyt kuvaus",
+--       params = { { "braid", 0.15, "selitys" }, ... },  -- säädöt ja oletusarvot
+--       generate = function(map, opts, rng, reserved) ... end,
+--   }
+-- opts sisältää oletusarvot, joiden päälle kentän määrittely on yhdistetty.
+setmetatable(mapgen.generators, {
+    __index = function(t, name)
+        local ok, mod = pcall(require, "engine.generators." .. name)
+        if not ok then
+            if love.filesystem.getInfo("engine/generators/" .. name .. ".lua") then error(mod, 2) end
+            return nil
         end
-        if #options == 0 then
-            table.remove(stack)
-        else
-            local n = options[rng:random(#options)]
-            visited[key(n[1], n[2])] = true
-            map:set((cx + n[1]) / 2, (cy + n[2]) / 2, "floor")
-            map:set(n[1], n[2], "floor")
-            table.insert(stack, n)
-        end
-    end
+        t[name] = mod
+        return mod
+    end,
+})
 
-    -- Umpikujien puhkaisu tekee labyrintista silmukallisen
-    local braid = opts.braid or 0
-    if braid > 0 then
-        for y = 1, h - 2, 2 do
-            for x = 1, w - 2, 2 do
-                if isCell(x, y) and rng:random() < braid then
-                    local walls = {}
-                    for _, d in ipairs(dirs) do
-                        local wx, wy = x + d[1] / 2, y + d[2] / 2
-                        if map:isSolid(wx, wy) then table.insert(walls, { wx, wy, x + d[1], y + d[2] }) end
-                    end
-                    if #walls == 3 then -- umpikuja
-                        local c = walls[rng:random(#walls)]
-                        if isCell(c[3], c[4]) then map:set(c[1], c[2], "floor") end
-                    end
-                end
-            end
-        end
+-- Kaikkien generaattoreiden nimet aakkosjärjestyksessä
+function mapgen.list()
+    local names = {}
+    for _, f in ipairs(love.filesystem.getDirectoryItems("engine/generators")) do
+        local n = f:match("^(.+)%.lua$")
+        if n then table.insert(names, n) end
     end
+    table.sort(names)
+    return names
 end
 
--- Luola soluautomaatilla (rotLove: ROT.Map.Cellular)
--- opts.fill: alkutäyttö (0..1), opts.iterations: kierrokset
-function mapgen.generators.cave(map, opts, rng, reserved)
-    local cell = ROT.Map.Cellular:new(map.width, map.height)
-    cell:randomize(opts.fill or 0.45)
-    for _ = 1, (opts.iterations or 4) do cell:create() end
-    cell:create(function(x, y, value)
-        local tx, ty = x - 1, y - 1 -- rotLove käyttää 1-pohjaisia koordinaatteja
-        if not isReserved(reserved, tx, ty) then
-            map:set(tx, ty, value == 1 and "wall" or "floor")
-        end
-    end)
+-- Generaattorin oletusarvot + kentän määrittely
+function mapgen.options(gen, def)
+    local opts = {}
+    for _, p in ipairs(gen.params or {}) do opts[p[1]] = p[2] end
+    for k, v in pairs(def) do opts[k] = v end
+    return opts
 end
-
--- Huoneita ja käytäviä (rotLove: ROT.Map.Digger)
-function mapgen.generators.rooms(map, opts, rng, reserved)
-    local digger = ROT.Map.Digger:new(map.width, map.height, opts)
-    digger:create(function(x, y, value)
-        local tx, ty = x - 1, y - 1
-        if not isReserved(reserved, tx, ty) then
-            map:set(tx, ty, value == 1 and "wall" or "floor")
-        end
-    end)
-end
-
--- Ei generoi mitään: kartta on pelkkä täyttö ja palat
-function mapgen.generators.none() end
 
 ---------------------------------------------------------------------------
 -- Yhtenäisyys
@@ -156,53 +103,69 @@ function mapgen.regions(map)
     return region, count
 end
 
--- Yhdistää kaikki alueet aloitusruudun alueeseen kaivamalla lyhimmän reitin
--- seinien läpi. Varattuja alueita (Tiled-paloja) ja reunoja ei kaiveta.
-function mapgen.connect(map, startX, startY, reserved)
-    for _ = 1, 1000 do
-        local region, count = mapgen.regions(map)
-        local main = region[map:index(startX, startY)]
-        if not main or count <= 1 then return end
-
-        -- Monilähteinen leveyshaku pääalueelta lähimpään muuhun lattiaan
-        local prev, queue, head = {}, {}, 1
-        for ty = 0, map.height - 1 do
-            for tx = 0, map.width - 1 do
-                local i = map:index(tx, ty)
-                if region[i] == main then
-                    prev[i] = false
-                    table.insert(queue, { tx, ty })
-                end
+-- Yhdistää kaikki alueet suurimpaan alueeseen kaivamalla reitit seinien
+-- läpi. Leveyshaku kasvaa pääalueesta ulospäin; kun se osuu uuteen alueeseen,
+-- reitti kaivetaan ja alue liitetään pääalueeseen. Varattuja alueita
+-- (Tiled-paloja) ja kartan reunoja ei kaiveta.
+-- carve: ruutu, jolla kaivetaan (oletus "floor").
+-- carveOver: { water = "bridge" } eli mitä tietyn ruudun kohdalle tulee.
+function mapgen.connect(map, reserved, carve, carveOver)
+    carve = carve or "floor"
+    local region, count = mapgen.regions(map)
+    if count <= 1 then return end
+    local tilesOf, sizes = {}, {}
+    for ty = 0, map.height - 1 do
+        for tx = 0, map.width - 1 do
+            local r = region[map:index(tx, ty)]
+            if r then
+                tilesOf[r] = tilesOf[r] or {}
+                table.insert(tilesOf[r], { tx, ty })
             end
         end
-        local found
-        while head <= #queue and not found do
-            local x, y = queue[head][1], queue[head][2]
-            head = head + 1
-            for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
-                local nx, ny = x + d[1], y + d[2]
-                if nx > 0 and ny > 0 and nx < map.width - 1 and ny < map.height - 1 then
-                    local ni = map:index(nx, ny)
-                    if prev[ni] == nil then
-                        local r = region[ni]
-                        if r and r ~= main then
-                            prev[ni] = { x, y }
-                            found = { nx, ny }
-                            break
-                        elseif not r and not isReserved(reserved, nx, ny) then
-                            prev[ni] = { x, y }
-                            table.insert(queue, { nx, ny })
+    end
+    local main, best = 1, 0
+    for r, list in pairs(tilesOf) do if #list > best then main, best = r, #list end end
+
+    local inMain, prev, queue, head = { [main] = true }, {}, {}, 1
+    local function addRegion(r)
+        inMain[r] = true
+        for _, t in ipairs(tilesOf[r]) do
+            prev[map:index(t[1], t[2])] = false
+            table.insert(queue, t)
+        end
+    end
+    addRegion(main)
+    local dirs = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+    while head <= #queue do
+        local x, y = queue[head][1], queue[head][2]
+        head = head + 1
+        for _, d in ipairs(dirs) do
+            local nx, ny = x + d[1], y + d[2]
+            if nx > 0 and ny > 0 and nx < map.width - 1 and ny < map.height - 1 then
+                local ni = map:index(nx, ny)
+                if prev[ni] == nil then
+                    local r = region[ni]
+                    if r and not inMain[r] then
+                        -- uusi alue: kaivetaan reitti takaisin pääalueeseen
+                        local p = { x, y }
+                        while p do
+                            if map:isSolid(p[1], p[2]) then
+                                local over
+                                if carveOver then
+                                    local gid = map:get(p[1], p[2])
+                                    over = carveOver[map.tileset:prop(gid, "name") or ""]
+                                end
+                                map:set(p[1], p[2], over or carve)
+                            end
+                            p = prev[map:index(p[1], p[2])]
                         end
+                        addRegion(r)
+                    elseif not r and not isReserved(reserved, nx, ny) then
+                        prev[ni] = { x, y }
+                        table.insert(queue, { nx, ny })
                     end
                 end
             end
-        end
-        if not found then return end -- ei voi yhdistää (esim. varattu alue tiellä)
-        -- Kaivetaan reitti takaisin pääalueelle
-        local p = prev[map:index(found[1], found[2])]
-        while p do
-            if map:isSolid(p[1], p[2]) then map:set(p[1], p[2], "floor") end
-            p = prev[map:index(p[1], p[2])]
         end
     end
 end
@@ -248,8 +211,12 @@ function mapgen.build(def, tileset, seed)
         return map, objects, seed
     end
 
-    map = TileMap.new(def.width, def.height, tileset)
-    local fill = tileset:gid(def.fill or "wall")
+    local gen = mapgen.generators[def.generator or "none"]
+    assert(gen, "Unknown map generator: " .. tostring(def.generator))
+    local defaults = mapgen.options(gen, {})
+    map = TileMap.new(def.width or defaults.width or 61, def.height or defaults.height or 41, tileset)
+    -- Täyttö: kentän background, muuten generaattorin seinäruutu
+    local fill = tileset:gid(def.background or def.wall or defaults.wall or "wall")
     for ty = 0, map.height - 1 do
         for tx = 0, map.width - 1 do map:set(tx, ty, fill) end
     end
@@ -262,20 +229,26 @@ function mapgen.build(def, tileset, seed)
         table.insert(reserved, { x = x, y = y, w = piece.width, h = piece.height })
     end
 
-    local gen = mapgen.generators[def.generator or "none"]
-    assert(gen, "Unknown map generator: " .. tostring(def.generator))
-    gen(map, def, rng, reserved)
+    -- Generaattori voi palauttaa objekteja (olentoja, aloituspisteen) samassa
+    -- muodossa kuin Tiled-objektit: { type = "rat", x = px, y = py }
+    local opts = mapgen.options(gen, def)
+    local genObjects = gen.generate(map, opts, rng, reserved)
+    for _, o in ipairs(genObjects or {}) do
+        o.width, o.height, o.props = o.width or 0, o.height or 0, o.props or {}
+        table.insert(objects, o)
+    end
 
     for _, p in ipairs(placed) do
         for _, o in ipairs(tiled.stamp(map, p.piece, p.x, p.y)) do table.insert(objects, o) end
     end
 
     -- Satunnaiset lattiavariaatiot (pelkkää koristetta)
-    if def.floorVariants then
+    local variants = def.floorVariants or defaults.floorVariants
+    if variants then
         for ty = 0, map.height - 1 do
             for tx = 0, map.width - 1 do
                 if map:is(tx, ty, "floor") and not isReserved(reserved, tx, ty) then
-                    for name, chance in pairs(def.floorVariants) do
+                    for name, chance in pairs(variants) do
                         if rng:random() < chance then map:set(tx, ty, name) break end
                     end
                 end
@@ -283,11 +256,10 @@ function mapgen.build(def, tileset, seed)
         end
     end
 
-    if def.connect ~= false then
-        local floors = map:floorTiles()
-        if #floors > 0 then
-            mapgen.connect(map, floors[1][1], floors[1][2], reserved)
-        end
+    local connect = opts.connect
+    if connect ~= false then
+        -- kaivetaan oletuksena generaattorin omalla lattialla
+        mapgen.connect(map, reserved, opts.carve or opts.floor, opts.carveOver)
     end
 
     return map, objects, seed

@@ -27,6 +27,7 @@ Code changes are reloaded while the game runs (lurker), so behaviours can be
 tweaked without restarting.
 
 How the engine works: see **[ENGINE.md](ENGINE.md)** (in Finnish).
+Map generators with pictures: **[GENERATORS.md](GENERATORS.md)**.
 
 ## Tools
 

@@ -53,18 +53,48 @@ test("tiled map loads layers and objects", function()
     eq(piece.objects[1].type, "minotaur")
 end)
 
-for _, gen in ipairs({ "maze", "cave", "rooms" }) do
-    test("generator '" .. gen .. "' makes a connected map", function()
+-- Jokainen generaattori ja sen jokainen esimerkki kolmella siemenellä:
+-- kartta on yhtenäinen ja reunat ovat kiinteitä
+for _, gen in ipairs(mapgen.list()) do
+    test("generator '" .. gen .. "' presets make connected maps", function()
         local ts = Tileset.load("assets/tiles/tileset.tsj")
-        for seed = 1, 5 do
-            local def = { generator = gen, width = 61, height = 41 }
-            if gen == "maze" then def.stamps = { { tiled = "data/maps/center_room.tmj", at = "center" } } end
-            local map = mapgen.build(def, ts, seed)
-            local _, n = mapgen.regions(map)
-            eq(n, 1, gen .. " seed " .. seed .. " regions")
+        local mod = mapgen.generators[gen]
+        for _, preset in ipairs(mod.presets or {}) do
+            for seed = 1, 3 do
+                local def = { generator = gen }
+                for k, v in pairs(preset) do if k ~= "name" then def[k] = v end end
+                local map = mapgen.build(def, ts, seed)
+                local _, n = mapgen.regions(map)
+                eq(n, 1, gen .. "/" .. preset.name .. " seed " .. seed .. " regions")
+                for x = 0, map.width - 1 do
+                    assert(map:isSolid(x, 0) and map:isSolid(x, map.height - 1),
+                        gen .. "/" .. preset.name .. " open border")
+                end
+            end
         end
     end)
 end
+
+test("maze generator respects a Tiled stamp", function()
+    local ts = Tileset.load("assets/tiles/tileset.tsj")
+    local def = { generator = "maze", width = 61, height = 41,
+        stamps = { { tiled = "data/maps/center_room.tmj", at = "center" } } }
+    local map, objects = mapgen.build(def, ts, 3)
+    eq(#objects, 1, "stamp objects")
+    local _, n = mapgen.regions(map)
+    eq(n, 1)
+end)
+
+test("automaton rule parsing", function()
+    local Grid = require("engine.grid")
+    local born, survive = Grid.parseRule("B3/S23")
+    assert(born[3] and not born[2] and survive[2] and survive[3] and not survive[4])
+    -- vilkkuja (blinker) heilahtaa Life-säännöllä
+    local g = Grid.new(5, 5, false)
+    g:set(1, 2, true); g:set(2, 2, true); g:set(3, 2, true)
+    g = g:automatonStep("B3/S23", false)
+    assert(g:get(2, 1) and g:get(2, 2) and g:get(2, 3) and not g:get(1, 2))
+end)
 
 test("level loads player, Tiled objects and random spawns", function()
     events.clear(); flags.clear()

@@ -8,7 +8,6 @@ return {
         generator = "maze",       -- maze | cave | rooms | none (ks. engine/mapgen.lua)
         width = 61, height = 41,  -- labyrintissa parittomat koot
         braid = 0.15,             -- osa umpikujista puhkaistaan
-        fill = "wall",
         floorVariants = { floor_alt = 0.08 },
         stamps = {
             { tiled = "data/maps/center_room.tmj", at = "center" },

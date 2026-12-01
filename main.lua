@@ -3,6 +3,8 @@
 --   love .            peli
 --   love . --test     automaattitestit (tests/run.lua)
 --   love . --smoke    lyhyt automaattiajo ja kuvakaappaus (tests/smoke.lua)
+--   love . --preview  generaattoreiden esikatselukuvat (tests/preview.lua)
+--   love . --docs     kirjoittaa GENERATORS.md:n generaattoreiden tiedoista
 love.graphics.setDefaultFilter("nearest", "nearest")
 
 local config = require("config")
@@ -27,6 +29,22 @@ function love.load(args)
     if hasArg(args, "--test") then
         local ok = require("tests.run").run()
         love.event.quit(ok and 0 or 1)
+        return
+    end
+
+    for i, a in ipairs(args or {}) do
+        if a == "--preview" then
+            local only = args[i + 1]
+            if only and only:sub(1, 2) == "--" then only = nil end
+            require("tests.preview").run(only)
+            love.event.quit(0)
+            return
+        end
+    end
+
+    if hasArg(args, "--docs") then
+        require("tests.preview").docs()
+        love.event.quit(0)
         return
     end
 
